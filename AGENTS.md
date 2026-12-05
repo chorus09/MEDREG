@@ -6,7 +6,7 @@ MEDREG (Medical Registry Workspace) helps medical personnel work with Excel regi
 
 - Produce a static frontend with React, strict TypeScript, Vite, and npm. Use Tailwind CSS and locally bundled Manrope and Inter. Use shadcn/ui and Lucide React when shared UI work calls for them.
 - Keep pure domain models and validation independent of React and workbook libraries. Features coordinate domain use cases, presentation handles interaction, and infrastructure isolates Excel and browser worker APIs. See [the architecture](docs/ARCHITECTURE.md).
-- Introduce SheetJS, TanStack Table, Zustand, Zod, and Web Workers only when their roadmap work requires them. Use ESLint, Prettier, Vitest, and React Testing Library. Playwright and GitHub Actions are planned. Deploy only as an authorized Render Static Site connected to GitHub.
+- Introduce SheetJS, TanStack Table, Zustand, Zod, and Web Workers only when their roadmap work requires them. Use ESLint, Prettier, Vitest, React Testing Library, and GitHub Actions. Playwright is planned. Deploy only as an authorized Render Static Site connected to GitHub.
 
 ## Privacy rules
 
@@ -19,14 +19,15 @@ MEDREG (Medical Registry Workspace) helps medical personnel work with Excel regi
 - Keep `strict` enabled. Declare clear types at module boundaries and narrow `unknown` input before using it. Use explicit nullability and stable IDs for dynamic data. Avoid `any`, unchecked casts, and non-null assertions that bypass validation.
 - Prefer small, focused functions and use existing modules where they fit. Keep domain decisions in the domain layer and user-facing behavior near its feature. Put reusable controls in `components/ui`, page structure in `components/layout`, and shared composed components in `components/shared` as those modules become necessary.
 - Use semantic HTML, visible focus, keyboard-operable controls, and plain Romanian for user-facing instructions. Keep visual decisions aligned with [the design direction](docs/DESIGN_SYSTEM.md).
-- Introduce a dependency only for a current requirement. Verify compatibility and licensing, review dependency changes, and keep `package-lock.json` synchronized with `package.json`. Use `npm ci` to verify clean installs. The supported Node.js range is `^22.13.0 || ^24.0.0 || >=26.0.0`.
+- Introduce a dependency only for a current requirement. Verify compatibility and licensing, review dependency changes, and keep `package-lock.json` synchronized with `package.json`. Use Node.js 24 LTS (`^24.0.0`) with its bundled npm and `npm ci` for reproducible installs. Keep `.nvmrc`, the manifest engine range, and CI aligned.
 
 ## Ownership and verification
 
-- Lead assigns explicit file ownership and agrees on interfaces before parallel work. For the foundation workflow, Developer A owns application and tooling files, Developer B owns documentation, QA owns its verification tests, and Lead owns integration, the lockfile, and the final commit. Coordinate any overlap before editing.
+- Lead assigns explicit file ownership and agrees on interfaces before parallel work. Developer A owns local implementation or tooling, Developer B owns CI and documentation when assigned, QA owns its verification tests, and Lead owns integration and the final commit. Assign the lockfile to the agent responsible for dependency changes and coordinate any overlap before editing.
 - When subagents are requested, use actual subagents and report if they are unavailable. Developers work in parallel on disjoint files. QA independently reviews the integrated change, runs checks, and reports findings as Critical, High, Medium, or Low. QA reports production defects to Lead for resolution.
 - Add focused tests for required behavior and regressions using synthetic fixtures. Keep unit tests for domain logic, integration tests for cross-module behavior, and future Playwright tests for complete workflows.
-- Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test`, and `npm run build` before acceptance. Report the actual command results and exit statuses, and identify any verification that could not run.
+- Run `npm run check` before accepting or committing changes. It runs type checking, lint, formatting checks, tests, and the production build in order and stops at the first failure. CI applies the same gate after `npm ci` on pushes to `main`, pull requests targeting `main`, and manual dispatch. Report actual results and exit statuses. Report GitHub-hosted CI as pending until its run can be verified in the Actions tab.
+- Keep CI permissions minimal. Verify official action releases and pin their full commit SHAs. Keep secrets and real patient data out of CI inputs, logs, caches, and artifacts. See [the security requirements](docs/SECURITY.md).
 
 ## Commits and definition of done
 

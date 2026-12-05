@@ -4,7 +4,7 @@ MEDREG is a lightweight browser workspace for medical personnel who manage regis
 
 ## Current status
 
-Commit #01 provides a Romanian placeholder, a static React build, strict TypeScript, Tailwind CSS integration, locally bundled fonts, and foundational checks. Workbook processing and the registry interface are planned.
+The foundation provides a Romanian placeholder, a static React build, strict TypeScript, Tailwind CSS integration, and locally bundled fonts. Local development and CI use the same quality gate. Workbook processing and the registry interface are planned.
 
 ## Planned workflows
 
@@ -15,17 +15,17 @@ Commit #01 provides a Romanian placeholder, a static React build, strict TypeScr
 
 ## Technology
 
-| Area               | Foundation                                      | Planned                                                |
-| ------------------ | ----------------------------------------------- | ------------------------------------------------------ |
-| Application        | React, strict TypeScript, Vite, npm             | Feature modules and an in-memory workspace             |
-| Interface          | Tailwind CSS, locally bundled Manrope and Inter | shadcn/ui and Lucide React                             |
-| Workbook and state | —                                               | SheetJS, Web Workers, TanStack Table, Zustand, and Zod |
-| Quality            | ESLint, Prettier, Vitest, React Testing Library | GitHub Actions and Playwright                          |
-| Infrastructure     | Git                                             | GitHub and Render Static Site                          |
+| Area               | Foundation                                                      | Planned                                                |
+| ------------------ | --------------------------------------------------------------- | ------------------------------------------------------ |
+| Application        | React, strict TypeScript, Vite, npm                             | Feature modules and an in-memory workspace             |
+| Interface          | Tailwind CSS, locally bundled Manrope and Inter                 | shadcn/ui and Lucide React                             |
+| Workbook and state | —                                                               | SheetJS, Web Workers, TanStack Table, Zustand, and Zod |
+| Quality            | ESLint, Prettier, Vitest, React Testing Library, GitHub Actions | Playwright                                             |
+| Infrastructure     | Git                                                             | GitHub and Render Static Site                          |
 
 ## Local development
 
-Use Node.js in the supported range (`^22.13.0 || ^24.0.0 || >=26.0.0`) with npm. From the repository directory, install the locked dependencies and start the Vite development server.
+Use a current patched Node.js 24 LTS release (`^24.0.0`) with its bundled npm. If your version manager reads `.nvmrc`, select the major version from that file. With nvm on Linux or macOS, run `nvm install` and `nvm use` from the repository directory. Use `npm ci` to install the exact dependency versions in `package-lock.json`.
 
 ```sh
 npm ci
@@ -34,17 +34,24 @@ npm run dev
 
 Open the local URL displayed by Vite. The development and preview servers serve frontend assets for local work. Production uses static files.
 
-| Command                | Purpose                                            |
-| ---------------------- | -------------------------------------------------- |
-| `npm run dev`          | Start Vite development mode.                       |
-| `npm run build`        | Build the production frontend into `dist/`.        |
-| `npm run preview`      | Serve the production build locally after building. |
-| `npm run lint`         | Run ESLint.                                        |
-| `npm run typecheck`    | Check TypeScript without emitting files.           |
-| `npm run format`       | Apply Prettier formatting.                         |
-| `npm run format:check` | Check formatting without editing files.            |
-| `npm run test`         | Run Vitest once for non-interactive execution.     |
-| `npm run test:watch`   | Run Vitest in watch mode.                          |
+| Command                | Purpose                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run dev`          | Start Vite development mode.                                                               |
+| `npm run build`        | Build the production frontend into `dist/`.                                                |
+| `npm run preview`      | Serve the production build locally after building.                                         |
+| `npm run lint`         | Run ESLint.                                                                                |
+| `npm run typecheck`    | Check TypeScript without emitting files.                                                   |
+| `npm run format`       | Apply Prettier formatting.                                                                 |
+| `npm run format:check` | Check formatting without editing files.                                                    |
+| `npm run test`         | Run Vitest once for non-interactive execution.                                             |
+| `npm run test:watch`   | Run Vitest in watch mode.                                                                  |
+| `npm run check`        | Run type checking, lint, formatting checks, tests, and the production build in that order. |
+
+## Quality checks and CI
+
+Before committing, run `npm run check` and review the staged diff. The command stops at the first failing step.
+
+The [CI workflow](.github/workflows/ci.yml) runs on pushes to `main`, pull requests targeting `main`, and manual dispatch. It selects Node.js from `.nvmrc`, caches npm downloads using `package-lock.json`, runs `npm ci`, and invokes `npm run check`. Once the repository is connected to GitHub, confirm the workflow result in the Actions tab and review any failed step's log. Local checks alone do not verify execution on a GitHub-hosted runner.
 
 ## Architecture and privacy
 
@@ -54,7 +61,7 @@ When workbook support is implemented, the browser will process selected files lo
 
 ## Planned deployment
 
-Connect an authorized GitHub repository to a Render Static Site, build with `npm ci && npm run build`, and publish `dist/`. GitHub Actions checks and production deployment are later roadmap work. [Render Static Sites](https://render.com/docs/static-sites)
+Connect an authorized GitHub repository to a Render Static Site, build with `npm ci && npm run build`, and publish `dist/`. Production deployment is separate from CI and remains planned. [Render Static Sites](https://render.com/docs/static-sites)
 
 ## Project documentation
 

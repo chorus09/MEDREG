@@ -37,7 +37,7 @@ The in-memory store will hold the normalized workbook, active worksheet, selecti
 
 ## Module ownership
 
-Only the app entry, placeholder page, styles, tests, and documentation need directories during Commit #01. The remaining modules are introduced by the roadmap as needed.
+The foundation contains the app entry, placeholder page, styles, tests, documentation, and CI configuration. The remaining modules are introduced by the roadmap as needed.
 
 | Planned area                                               | Responsibility                                                         |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -52,4 +52,4 @@ Only the app entry, placeholder page, styles, tests, and documentation need dire
 | `src/pages/{Home,Workspace}/`                              | Welcome and registry workspace screens.                                |
 | `src/{store,hooks,utils,styles}/`                          | In-memory state, reusable hooks, focused utilities, and global styles. |
 | `tests/{unit,integration,fixtures,e2e}/`                   | Domain tests, workflow tests, synthetic fixtures, and browser tests.   |
-| `docs/`, `public/`, `.github/workflows/`                   | Project documentation, static assets as needed, and planned CI.        |
+| `docs/`, `public/`, `.github/workflows/`                   | Project documentation, static assets as needed, and CI configuration.  |

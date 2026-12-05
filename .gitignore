@@ -2,13 +2,49 @@ node_modules/
 dist/
 dist-ssr/
 coverage/
+test-results/
+playwright-report/
+playwright/.cache/
 *.tsbuildinfo
-*.local
 *.log
 
+# Local configuration and credentials
 .env
 .env.*
 !.env.example
+*.local
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Editor and operating system files
+.idea/
+.vscode/
+.vs/
+*.suo
+*.swp
+*.swo
+*.tmp
+*.temp
+*~
 
 .DS_Store
 Thumbs.db
+
+# Local patient data and data exports
+patient-data/
+local-data/
+*.[xX][lL][sS]
+*.[xX][lL][sS][xXmMbB]
+*.[xX][lL][tT]
+*.[xX][lL][tT][xXmM]
+*.[oO][dD][sS]
+*.[cC][sS][vV]
+*.[tT][sS][vV]
+*.[jJ][sS][oO][nN][lL]
+*.[nN][dD][jJ][sS][oO][nN]
+*.[sS][qQ][lL][iI][tT][eE]*
+*.[dD][bB]
+
+# Add exact exceptions only for reviewed synthetic files under /tests/fixtures/.

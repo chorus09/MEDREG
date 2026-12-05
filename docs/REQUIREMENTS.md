@@ -31,6 +31,7 @@ Medical personnel who maintain Excel registries, including users with limited co
 | Reliability     | Validate imports and exports, preserve the source file, test supported round trips, and document unsupported workbook features.                                                        | Planned                                   |
 | Responsiveness  | Move expensive workbook work to browser workers, set measured file and workbook bounds, and report actionable errors when limits are reached.                                          | Planned                                   |
 | Maintainability | Use strict TypeScript and separate domain, presentation, workspace state, and infrastructure. Extend regression tests with the features they cover.                                    | Foundation and ongoing                    |
-| Deployment      | Use a GitHub-connected Render Static Site, with automated GitHub Actions checks.                                                                                                       | Planned                                   |
+| Quality checks  | Run the same sequential quality gate with `npm run check` locally and in GitHub Actions after a locked install.                                                                        | Configured in Commit #02                  |
+| Deployment      | Use a GitHub-connected Render Static Site.                                                                                                                                             | Planned                                   |
 
 Refer to the [roadmap](ROADMAP.md) for sequencing and the [Excel specification](EXCEL_SPECIFICATION.md) for format boundaries.

@@ -15,6 +15,12 @@ Use only dependencies required by the current work. Verify source, license, main
 
 The planned Render Static Site will serve code and assets over HTTPS. Review deployment access, allowed asset origins, Content Security Policy, and other applicable security headers before production. Verify in a browser network inspection that workbook operations have no outbound data transfers.
 
+## Continuous integration
+
+- Keep workflow permissions at `contents: read` for source checkout and disable checkout credential persistence. Review any proposal to expand permissions or introduce secret inputs.
+- Pin official GitHub Actions to full commit SHAs. When updating a reference, verify the SHA against its release in the upstream repository and review the change. Install npm dependencies with `npm ci` and key the npm download cache to `package-lock.json`.
+- Keep real patient data and sensitive files out of the repository, GitHub Actions inputs and logs, caches, and build artifacts. Review staged content and build contents when appropriate. Ignore rules help prevent accidental inclusion, and staged review is still required. Add explicit path exceptions under `tests/fixtures/` only for reviewed synthetic workbook fixtures.
+
 ## Planned handling of untrusted workbooks
 
 - Validate file type and workbook content before admitting a file. Treat extension, media type, cell values, headings, links, and workbook metadata as untrusted input.
