@@ -21,7 +21,7 @@ MEDREG opens one local, non-empty `.xlsx` file at a time. It validates the packa
 - The model accepts up to 32 sheets and a range of at most 50,000 rows and 256 columns per sheet. The workbook budget is 500,000 positions, counting both physical source cells and positions in the sheet ranges. An over-limit workbook is rejected as a whole.
 - The browser stops a read after 15 seconds. Cancellation discards an in-progress import. The confirmed model and its source metadata are cleared when the page is reloaded.
 
-## Planned export and round-trip checks
+## Export and round-trip checks
 
 - Generate a new `.xlsx` file locally with the supported worksheets and intentional column order. Keep source rows in order unless the user chooses otherwise. Leave the original file untouched and show warnings for unsupported content that could be omitted.
 - Write typed data cells and explicit formats for supported dates and numbers. Use text cells for identifiers and formula-like literal values. Leave blank values blank and preserve supported worksheet names.
@@ -33,3 +33,5 @@ MEDREG opens one local, non-empty `.xlsx` file at a time. It validates the packa
 - Legacy `.xls`, `.xlsb`, macro-enabled formats such as `.xlsm`, and encrypted workbooks are outside the import scope.
 - Formula recalculation, VBA, embedded objects, external data connections, and other active workbook behavior are unsupported.
 - Preservation of charts, images, pivot tables, styles, conditional formatting, advanced table metadata, and custom properties is unverified. Workbooks that depend on these features need separate compatibility review.
+
+The export is a new local XLSX, not a byte-identical copy. Unchanged sheets retain source cell positions, supported number formats and merged ranges. Edited sheets are rebuilt in current column and record order, with pre-header content retained; blank gaps and edited-sheet merges are not preserved. Formula cells are exported as cached literal values (blank if unavailable); formulas are not executed or copied. Excel errors become text. Hyperlinks and advanced features are not reproduced. Filtered export includes only the active sheet and all matching sorted records, without pagination. Select column values export as text; dropdown definitions are not persisted in Excel. A download initiation does not prove the file was saved; the user must explicitly confirm successful full export to clear the dirty indicator. Undo and redo retain up to 20 immutable workbook snapshots in RAM.

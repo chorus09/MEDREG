@@ -16,6 +16,9 @@ export interface WorkspacePagination {
 export interface WorkspaceSession {
   workbook: Workbook
   originalWorkbook: Workbook
+  exportedWorkbook: Workbook
+  undoStack: readonly Workbook[]
+  redoStack: readonly Workbook[]
   dirty: boolean
   activeWorksheetId: string
   pagination: WorkspacePagination
@@ -28,6 +31,9 @@ interface WorkspaceState {
   session: WorkspaceSession | null
   openWorkspace: (data: ConfirmedImport) => void
   closeWorkspace: () => void
+  undo: () => void
+  redo: () => void
+  markExported: (workbook: Workbook) => void
   selectWorksheet: (id: string) => void
   setPagination: (update: PaginationUpdate) => void
   applyWorksheetEdit: (operation: (sheet: Worksheet) => Worksheet) => void
@@ -51,6 +57,9 @@ export const useWorkspaceStore = create<WorkspaceState>()((set) => ({
       session: {
         workbook,
         originalWorkbook: workbook,
+        exportedWorkbook: workbook,
+        undoStack: [],
+        redoStack: [],
         dirty: false,
         activeWorksheetId: worksheetId,
         pagination: { pageIndex: 0, pageSize: workspacePageSizes[0] },
@@ -58,6 +67,46 @@ export const useWorkspaceStore = create<WorkspaceState>()((set) => ({
     })
   },
   closeWorkspace: () => set({ session: null }),
+  undo: () =>
+    set((state) => {
+      const session = state.session
+      const previous = session?.undoStack.at(-1)
+      if (!session || !previous) return state
+      return {
+        session: {
+          ...session,
+          workbook: previous,
+          undoStack: session.undoStack.slice(0, -1),
+          redoStack: [...session.redoStack, session.workbook].slice(-20),
+          dirty: previous !== session.exportedWorkbook,
+          pagination: { ...session.pagination, pageIndex: 0 },
+        },
+      }
+    }),
+  redo: () =>
+    set((state) => {
+      const session = state.session
+      const next = session?.redoStack.at(-1)
+      if (!session || !next) return state
+      return {
+        session: {
+          ...session,
+          workbook: next,
+          undoStack: [...session.undoStack, session.workbook].slice(-20),
+          redoStack: session.redoStack.slice(0, -1),
+          dirty: next !== session.exportedWorkbook,
+          pagination: { ...session.pagination, pageIndex: 0 },
+        },
+      }
+    }),
+  markExported: (workbook) =>
+    set((state) => {
+      const session = state.session
+      if (!session || session.workbook !== workbook) return state
+      return {
+        session: { ...session, exportedWorkbook: workbook, dirty: false },
+      }
+    }),
   applyWorksheetEdit: (operation) =>
     set((state) => {
       const { session } = state
@@ -80,6 +129,8 @@ export const useWorkspaceStore = create<WorkspaceState>()((set) => ({
           ...session,
           workbook: { ...session.workbook, worksheets },
           dirty: true,
+          undoStack: [...session.undoStack, session.workbook].slice(-20),
+          redoStack: [],
           pagination: { ...session.pagination, pageIndex: 0 },
         },
       }

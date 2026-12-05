@@ -19,6 +19,7 @@ import {
 } from '../../features/workspace/workspace-store'
 import type { WorkspaceSession } from '../../features/workspace/workspace-store'
 import { WorkspaceTable } from './WorkspaceTable'
+import { WorkspaceExport } from './WorkspaceExport'
 
 import './workspace-page.css'
 
@@ -48,6 +49,8 @@ export function WorkspacePage({
   const [columnId, setColumnId] = useState('')
   const [error, setError] = useState('')
   const applyEdit = useWorkspaceStore((state) => state.applyWorksheetEdit)
+  const undo = useWorkspaceStore((state) => state.undo)
+  const redo = useWorkspaceStore((state) => state.redo)
   const table = useWorkspaceTable(session, query, filterColumn, filterValue)
   const selectedColumn = worksheet?.columns.find(
     (column) => column.id === columnId,
@@ -57,6 +60,17 @@ export function WorkspacePage({
     applyEdit(operation)
     setMode(null)
     setError('')
+  }
+
+  function restoreHistory(action: () => void) {
+    action()
+    setMode(null)
+    setSelected([])
+    setFilterColumn('')
+    setFilterValue('')
+    setColumnId('')
+    setError('')
+    table.resetSorting()
   }
 
   function deleteRows(ids: string[]) {
@@ -174,6 +188,10 @@ export function WorkspacePage({
                   >
                     Adaugă coloană
                   </Button>
+                  <Button variant="outline" disabled={!session.undoStack.length}
+                    onClick={() => restoreHistory(undo)}>Anulează modificarea</Button>
+                  <Button variant="outline" disabled={!session.redoStack.length}
+                    onClick={() => restoreHistory(redo)}>Refă modificarea</Button>
                   {selected.length > 0 && (
                     <Button
                       variant="destructive"
@@ -295,12 +313,14 @@ export function WorkspacePage({
                 )}
                 {session.dirty && (
                   <p role="status">
-                    Modificările rămân în memorie. Exportul Excel nu este
-                    disponibil încă.
+                    Modificările rămân în memorie până la export și confirmarea salvării.
                   </p>
                 )}
               </div>
             )}
+
+            <WorkspaceExport session={session}
+              records={table.getPrePaginationRowModel().rows.map((row) => row.original)} />
 
             {worksheet ? (
               <WorkspaceTable
