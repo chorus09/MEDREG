@@ -23,11 +23,10 @@ type ImportState =
       worksheetId: string
       issue: string
     }
-  | { status: 'confirmed'; data: ConfirmedImport }
 
 const readError = 'Registrul nu a putut fi citit. Alege un alt fișier Excel.'
 
-export function useExcelImport() {
+export function useExcelImport(onConfirmed: (data: ConfirmedImport) => void) {
   const [state, setState] = useState<ImportState>({ status: 'idle' })
   const operation = useRef<AbortController | null>(null)
 
@@ -118,19 +117,15 @@ export function useExcelImport() {
   }
 
   function confirm() {
-    setState((current) => {
-      if (current.status !== 'preview' || current.issue) return current
+    if (state.status !== 'preview' || state.issue) return
 
-      const worksheet = current.workbook.worksheets.find(
-        (candidate) => candidate.id === current.worksheetId,
-      )
-      if (!worksheet?.columns.length) return current
+    const worksheet = state.workbook.worksheets.find(
+      (candidate) => candidate.id === state.worksheetId,
+    )
+    if (!worksheet?.columns.length) return
 
-      return {
-        status: 'confirmed',
-        data: { workbook: current.workbook, worksheetId: current.worksheetId },
-      }
-    })
+    setState({ status: 'idle' })
+    onConfirmed({ workbook: state.workbook, worksheetId: state.worksheetId })
   }
 
   return { state, selectFile, selectWorksheet, configure, confirm }

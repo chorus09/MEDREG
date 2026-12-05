@@ -1,0 +1,231 @@
+@layer components {
+  .medreg-workspace {
+    min-block-size: 100dvh;
+    background-color: var(--color-background);
+    background-image: var(--background-gradient);
+  }
+
+  .medreg-workspace-header,
+  .medreg-workspace-main {
+    inline-size: min(100%, 84rem);
+    margin-inline: auto;
+    padding-inline: var(--space-page);
+  }
+
+  .medreg-workspace-header,
+  .medreg-workspace-title,
+  .medreg-workspace-toolbar,
+  .medreg-workspace-pagination,
+  .medreg-workspace-page-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-field);
+  }
+
+  .medreg-workspace-header {
+    padding-block-start: var(--space-panel);
+  }
+
+  .medreg-workspace-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-component);
+  }
+
+  .medreg-workspace-main {
+    display: grid;
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-panel);
+    padding-block: var(--space-panel) var(--space-section);
+  }
+
+  .medreg-workspace-title > div {
+    min-inline-size: 0;
+  }
+
+  .medreg-workspace-title h1 {
+    inline-size: fit-content;
+  }
+
+  .medreg-workspace-filename {
+    margin-block-start: var(--spacing);
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .medreg-workspace-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-component);
+  }
+
+  .medreg-workspace-stat {
+    display: grid;
+    align-content: space-between;
+    gap: var(--spacing);
+    padding: var(--space-field);
+    border-radius: var(--radius-lg);
+  }
+
+  .medreg-workspace-stat dt,
+  .medreg-workspace-field label,
+  .medreg-workspace-page-size label,
+  .medreg-workspace-range,
+  .medreg-workspace-page-count {
+    color: var(--color-text-secondary);
+    font-size: var(--text-small);
+  }
+
+  .medreg-workspace-stat dt {
+    overflow-wrap: anywhere;
+  }
+
+  .medreg-workspace-stat dd {
+    font-family: var(--font-heading);
+    font-size: var(--text-section);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--text-section--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .medreg-workspace-panel {
+    min-inline-size: 0;
+    padding: var(--space-field);
+  }
+
+  .medreg-workspace-toolbar {
+    margin-block-end: var(--space-field);
+  }
+
+  .medreg-workspace-field,
+  .medreg-workspace-page-size {
+    display: flex;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-component);
+  }
+
+  .medreg-workspace select {
+    min-block-size: calc(var(--spacing) * 11);
+    max-inline-size: 100%;
+    padding-block: var(--spacing);
+    padding-inline: var(--space-component);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-elevated);
+    color: var(--color-text-primary);
+    font-size: var(--text-small);
+  }
+
+  .medreg-workspace-field select {
+    inline-size: min(14rem, 100%);
+    text-overflow: ellipsis;
+  }
+
+  .medreg-workspace-table-scroll {
+    max-block-size: min(58vh, 36rem);
+    max-inline-size: 100%;
+    overflow: auto;
+    overscroll-behavior-inline: contain;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface-elevated);
+  }
+
+  .medreg-workspace-table-scroll table {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .medreg-workspace-table-scroll :is(th, td) {
+    max-inline-size: 22rem;
+    padding: var(--space-field);
+    border-block-end: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .medreg-workspace-table-scroll thead th {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    background-color: var(--color-secondary-action);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .medreg-workspace-table-scroll thead th:not(.medreg-workspace-row-number) {
+    min-inline-size: 8rem;
+  }
+
+  .medreg-workspace-table-scroll tbody td {
+    white-space: pre-wrap;
+  }
+
+  .medreg-workspace-table-scroll tbody tr:nth-child(even) > * {
+    background-color: var(--color-surface-solid);
+  }
+
+  .medreg-workspace-table-scroll tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  .medreg-workspace-table-scroll .medreg-workspace-row-number {
+    inline-size: 4rem;
+    color: var(--color-text-secondary);
+    text-align: end;
+    white-space: nowrap;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .medreg-workspace-empty {
+    padding: var(--space-panel);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface-solid);
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  .medreg-workspace-pagination {
+    margin-block-start: var(--space-field);
+  }
+
+  .medreg-workspace-page-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-component);
+  }
+
+  .medreg-workspace-page-count {
+    text-align: center;
+  }
+
+  .medreg-workspace-page-nav .medreg-button {
+    padding-inline: var(--space-component);
+    overflow-wrap: anywhere;
+  }
+
+  @media (width >= 48rem) {
+    .medreg-workspace-summary {
+      gap: var(--space-field);
+    }
+
+    .medreg-workspace-stat {
+      padding-inline: var(--space-panel);
+    }
+
+    .medreg-workspace-panel {
+      padding: var(--space-panel);
+    }
+  }
+}

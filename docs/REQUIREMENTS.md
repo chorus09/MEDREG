@@ -20,6 +20,11 @@ Medical personnel who maintain Excel registries, including users with limited co
 - Parse bounded `.xlsx` files locally, retain all worksheets and original cell values, and build dynamic columns and records.
 - Preview ten records, change the selected worksheet, header, or column types, and review warnings before confirming or canceling the import.
 
+## Implemented in Commit #06
+
+- Open a read-only workspace on import confirmation, switch between retained worksheets, and browse dynamically generated columns in pages of 25, 50, or 100 records.
+- Show sequential display numbers independently of source row IDs. Return to Home and resume the current session, or close the file to clear it from app state.
+
 ## Planned functional requirements
 
 | Area               | Requirement                                                                                                                                                                         |

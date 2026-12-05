@@ -61,7 +61,6 @@
     justify-items: center;
   }
 
-  .medreg-home-confirmation,
   .medreg-home-import-error {
     overflow-wrap: anywhere;
     text-align: center;

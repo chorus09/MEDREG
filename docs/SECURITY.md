@@ -2,7 +2,7 @@
 
 ## Data boundary
 
-The home page accepts a local `.xlsx` file and keeps the selected `File` in memory. Selection validates the extension, rejects empty files, and applies a size limit of 20 MB (20,000,000 bytes). Parsing runs in a browser worker within the active session. Import, editing, and export must run entirely in the user's browser.
+The home page accepts a local `.xlsx` file and keeps the selected `File` in memory. Selection validates the extension, rejects empty files, and applies a size limit of 20 MB (20,000,000 bytes). Parsing runs in a browser worker within the active session. The confirmed workbook goes into a Zustand store without persistence middleware. Closing the file clears the session, and reloading resets the app. Import, editing, and export must run entirely in the user's browser.
 
 - Keep patient data, worksheet contents, file metadata, and derived values in memory. Never send them to a server, telemetry system, logging service, or any external API.
 - Prohibit LocalStorage, SessionStorage, IndexedDB, cookies, cache storage, and service-worker persistence for patient data. Exclude backend services, databases, accounts, sign-in, external analytics, and tracking.
@@ -14,6 +14,8 @@ The home page accepts a local `.xlsx` file and keeps the selected `File` in memo
 Use only dependencies required by the current work. Verify source, license, maintenance, and advisories before adoption and during updates. Review direct and transitive package changes and keep the lockfile reviewed and reproducible with `npm ci`. Evaluate and patch reported vulnerabilities according to actual exposure and impact.
 
 SheetJS Community Edition 0.20.3 is pinned to the official distribution and bundled locally. The lockfile records the tarball integrity. The distribution includes the [SheetJS attribution and license](../public/third-party/sheetjs-license.txt). [Official distribution](https://docs.sheetjs.com/docs/getting-started/installation/nodejs/)
+
+Zustand and TanStack Table are pinned in the lockfile and bundled locally. Their notices travel with the static build. [Workspace dependency licenses](../public/third-party/workspace-licenses.txt)
 
 The planned Render Static Site will serve code and assets over HTTPS. Review deployment access, allowed asset origins, Content Security Policy, and other applicable security headers before production. Verify in a browser network inspection that workbook operations have no outbound data transfers.
 

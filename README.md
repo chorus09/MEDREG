@@ -4,7 +4,7 @@ MEDREG is a lightweight browser workspace for medical personnel who manage regis
 
 ## Current status
 
-The Romanian home page opens a local `.xlsx` file for browser-only import preview. Choose a worksheet, review the detected header and column types, and confirm or cancel the import. The confirmed workbook stays in memory. The registry workspace is planned. Local development and CI use the same quality gate.
+The Romanian home page opens a local `.xlsx` file for browser-only import preview. After confirmation, the workspace shows the imported worksheets in a paginated table. Switch sheets or return to the home page and resume the active session. Closing the file or reloading the page clears the session. Local development and CI use the same quality gate.
 
 ## Planned workflows
 
@@ -14,13 +14,13 @@ The Romanian home page opens a local `.xlsx` file for browser-only import previe
 
 ## Technology
 
-| Area               | Foundation                                                      | Planned                                    |
-| ------------------ | --------------------------------------------------------------- | ------------------------------------------ |
-| Application        | React, strict TypeScript, Vite, npm                             | Feature modules and an in-memory workspace |
-| Interface          | Tailwind CSS, locally bundled Manrope and Inter                 | shadcn/ui and Lucide React                 |
-| Workbook and state | SheetJS CE, browser worker, and in-memory import                | TanStack Table, Zustand, and Zod           |
-| Quality            | ESLint, Prettier, Vitest, React Testing Library, GitHub Actions | Playwright                                 |
-| Infrastructure     | Git                                                             | GitHub and Render Static Site              |
+| Area               | Foundation                                                      | Planned                       |
+| ------------------ | --------------------------------------------------------------- | ----------------------------- |
+| Application        | React, strict TypeScript, Vite, npm                             | Registry editing              |
+| Interface          | Tailwind CSS, locally bundled Manrope and Inter                 | shadcn/ui and Lucide React    |
+| Workbook and state | SheetJS CE, browser worker, Zustand, and TanStack Table         | Zod                           |
+| Quality            | ESLint, Prettier, Vitest, React Testing Library, GitHub Actions | Playwright                    |
+| Infrastructure     | Git                                                             | GitHub and Render Static Site |
 
 ## Local development
 

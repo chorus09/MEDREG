@@ -23,11 +23,15 @@ Keep source cell information needed for normalization within the import boundary
 1. The user selects a local `.xlsx` file. The import feature validates selection and hands it to a dedicated browser worker.
 2. The Excel adapter bounds the input, reads it with SheetJS CE and extracts source cells and worksheet metadata. The domain proposes a header and column types and builds records keyed by stable physical row and column IDs.
 3. The preview lets the user select a worksheet, change the header or column types, and inspect the first ten records and warnings. Corrections rebuild the affected worksheet from its source cells.
-4. Confirmation holds a typed `ConfirmedImport` with the workbook and selected worksheet ID in React memory. All worksheets stay in the workbook. Cancellation resets the import state, and leaving or reloading the page ends the session.
+4. Confirmation hands a typed `ConfirmedImport` with the workbook and selected worksheet ID to the workspace store. All worksheets stay in the workbook. Cancellation drops the import draft and preserves any workspace already open.
 
-## Planned workspace
+## Workspace
 
-The in-memory store will hold the normalized workbook, active worksheet, selection, filters, and dirty state. Search, sort, and filtering are derived views. Editing operations update the workbook through feature entry points and validate affected data before applying changes. History, when introduced, stays in memory and shares the workspace lifetime. Closing or reloading the page can discard the working copy; the unsaved changes feature will warn users when possible.
+The Zustand store keeps the confirmed workbook, active worksheet ID, and pagination in memory. Returning to Home preserves the session for resumption. Closing the file clears it. Opening another confirmed workbook replaces it, and reloading ends the session.
+
+TanStack Table derives columns from the active worksheet and reads the existing records without mutating them. Pages contain 25, 50, or 100 rows. Switching worksheets resets the page index. Visual numbering follows display order and stays independent of the source IDs and original Excel row positions.
+
+Record editing, filtering, selection, and dirty-state handling are planned. The workspace retains source metadata for future export.
 
 ## Planned export
 

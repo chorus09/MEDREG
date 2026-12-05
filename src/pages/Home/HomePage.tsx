@@ -5,6 +5,7 @@ import { BrandMark } from '../../components/shared/BrandMark'
 import { ExcelFilePicker } from '../../components/shared/ExcelFilePicker'
 import { Button } from '../../components/ui/Button'
 import { Surface } from '../../components/ui/Surface'
+import type { ConfirmedImport } from '../../domain/models/workbook'
 import { ImportPreview } from '../../features/excel-import/ImportPreview'
 import { useExcelImport } from '../../features/excel-import/use-excel-import'
 
@@ -17,19 +18,25 @@ function preventFileNavigation(event: DragEvent<HTMLDivElement>) {
   }
 }
 
-export function HomePage() {
+interface HomePageProps {
+  onImportConfirmed: (data: ConfirmedImport) => void
+  onResumeWorkspace?: (() => void) | undefined
+  focusOnEntry?: boolean
+}
+
+export function HomePage({
+  onImportConfirmed,
+  onResumeWorkspace,
+  focusOnEntry = false,
+}: HomePageProps) {
   const { state, selectFile, selectWorksheet, configure, confirm } =
-    useExcelImport()
+    useExcelImport(onImportConfirmed)
   const [pickerSession, setPickerSession] = useState(0)
   const heading = useRef<HTMLHeadingElement>(null)
-  const restoreFocus = useRef(false)
+  const restoreFocus = useRef(focusOnEntry)
 
   useEffect(() => {
-    if (
-      state.status === 'preview' ||
-      state.status === 'confirmed' ||
-      restoreFocus.current
-    ) {
+    if (state.status === 'preview' || restoreFocus.current) {
       heading.current?.focus()
       restoreFocus.current = false
     }
@@ -71,21 +78,6 @@ export function HomePage() {
             onCancel={resetImport}
             onConfirm={confirm}
           />
-        ) : state.status === 'confirmed' ? (
-          <Surface variant="glass" className="medreg-home-panel">
-            <h1 ref={heading} tabIndex={-1}>
-              Import confirmat
-            </h1>
-            <p className="medreg-home-confirmation">
-              Registrul <strong>{state.data.workbook.source.name}</strong> este
-              disponibil în memoria acestei pagini.
-            </p>
-            <div className="medreg-home-import-actions">
-              <Button variant="outline" onClick={resetImport}>
-                Deschide alt fișier
-              </Button>
-            </div>
-          </Surface>
         ) : (
           <Surface variant="glass" className="medreg-home-panel">
             <h1 ref={heading} tabIndex={-1}>
@@ -123,6 +115,13 @@ export function HomePage() {
               </svg>
               <span>Fișierele rămân pe dispozitivul tău.</span>
             </p>
+            {onResumeWorkspace && (
+              <div className="medreg-home-import-actions">
+                <Button variant="outline" onClick={onResumeWorkspace}>
+                  Revino la registrul deschis
+                </Button>
+              </div>
+            )}
           </Surface>
         )}
       </main>
