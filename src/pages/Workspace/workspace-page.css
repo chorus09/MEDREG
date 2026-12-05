@@ -259,3 +259,30 @@
     margin-inline-end: var(--space-component);
   }
 }
+
+@layer components {
+  .medreg-workspace-table-scroll tbody tr {
+    cursor: pointer;
+  }
+
+  .medreg-workspace-table-scroll tbody tr:hover > *,
+  .medreg-workspace-table-scroll tbody tr[data-active='true'] > * {
+    background-color: #d7ebef;
+  }
+
+  .medreg-workspace-row-select {
+    cursor: pointer;
+    padding: 0.25rem;
+    font: inherit;
+  }
+
+  .medreg-active-editor {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .medreg-active-editor > p {
+    font-size: var(--text-small);
+    color: var(--color-text-secondary);
+  }
+}

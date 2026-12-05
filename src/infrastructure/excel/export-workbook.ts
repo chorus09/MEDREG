@@ -16,8 +16,11 @@ export type ExportSelection = {
 }
 
 export function exportFilename(input: string): string {
-  const name = input.trim().replace(/\.xlsx$/i, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')
-  return (name || 'MEDREG') + '.xlsx'
+  const name = input.trim().replace(/\.xlsx$/i, '')
+  const safeName = Array.from(name, (char) =>
+    char.charCodeAt(0) < 32 || '\\/:*?"<>|'.includes(char) ? '_' : char,
+  ).join('')
+  return (safeName || 'MEDREG') + '.xlsx'
 }
 
 function valueCell(

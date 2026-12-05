@@ -11,8 +11,8 @@ const countFormat = new Intl.NumberFormat('ro-RO')
 type WorkspaceTableProps = {
   table: Table<TableRecord>
   worksheet: Worksheet
-  onEdit: (record: TableRecord) => void
-  onDelete: (id: string) => void
+  activeId: string | null
+  onActivate: (record: TableRecord) => void
   selected: readonly string[]
   onToggle: (id: string) => void
 }
@@ -20,8 +20,8 @@ type WorkspaceTableProps = {
 export function WorkspaceTable({
   table,
   worksheet,
-  onEdit,
-  onDelete,
+  activeId,
+  onActivate,
   selected,
   onToggle,
 }: WorkspaceTableProps) {
@@ -98,21 +98,30 @@ export function WorkspaceTable({
                     )}
                   </th>
                 ))}
-                <th scope="col">Acțiuni</th>
               </tr>
             ))}
           </thead>
           <tbody>
             {rows.map((row, index) => (
-              <tr key={row.id}>
+              <tr key={row.id}
+                data-active={activeId === row.id}
+                onClick={() => onActivate(row.original)}
+              >
                 <th scope="row" className="medreg-workspace-row-number">
                   <input
                     type="checkbox"
                     aria-label={`Selectează înregistrarea ${displayedBeforePage + index + 1}`}
                     checked={selected.includes(row.id)}
+                    onClick={(event) => event.stopPropagation()}
                     onChange={() => onToggle(row.id)}
                   />
-                  {countFormat.format(displayedBeforePage + index + 1)}
+                  <button type="button"
+                    className="medreg-workspace-row-select"
+                    aria-label={`Deschide înregistrarea ${displayedBeforePage + index + 1}`}
+                    aria-pressed={activeId === row.id}
+                    onClick={(event) => { event.stopPropagation(); onActivate(row.original) }}>
+                    {countFormat.format(displayedBeforePage + index + 1)}
+                  </button>
                 </th>
                 {row.getVisibleCells().map((cell) => {
                   const value = cell.getValue()
@@ -132,24 +141,6 @@ export function WorkspaceTable({
                     </td>
                   )
                 })}
-                <td>
-                  <div className="medreg-workspace-actions">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => onEdit(row.original)}
-                    >
-                      Editează
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => onDelete(row.id)}
-                    >
-                      Șterge
-                    </Button>
-                  </div>
-                </td>
               </tr>
             ))}
           </tbody>

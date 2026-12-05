@@ -8,6 +8,7 @@ import { Input } from '../../components/ui/Input'
 import {
   removeColumn,
   removeRecords,
+  saveRecord,
 } from '../../domain/models/worksheet-editing'
 import type { Worksheet } from '../../domain/models/workbook'
 import { WorkspaceEditor } from './WorkspaceEditor'
@@ -20,6 +21,7 @@ import {
 import type { WorkspaceSession } from '../../features/workspace/workspace-store'
 import { WorkspaceTable } from './WorkspaceTable'
 import { WorkspaceExport } from './WorkspaceExport'
+import { ActiveRecordEditor } from './ActiveRecordEditor'
 
 import './workspace-page.css'
 
@@ -46,6 +48,8 @@ export function WorkspacePage({
   const [filterValue, setFilterValue] = useState('')
   const [mode, setMode] = useState<EditorMode | null>(null)
   const [selected, setSelected] = useState<string[]>([])
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const activeRecord = worksheet?.records.find((record) => record.id === activeId)
   const [columnId, setColumnId] = useState('')
   const [error, setError] = useState('')
   const applyEdit = useWorkspaceStore((state) => state.applyWorksheetEdit)
@@ -86,6 +90,7 @@ export function WorkspacePage({
   }
 
   function changeSheet(id: string) {
+    setActiveId(null)
     selectWorksheet(id)
     setMode(null)
     setSelected([])
@@ -178,7 +183,7 @@ export function WorkspacePage({
                 <div className="medreg-workspace-actions">
                   <Button
                     disabled={!worksheet.columns.length}
-                    onClick={() => setMode({ kind: 'record', record: null })}
+                    onClick={() => { setActiveId(null); setMode({ kind: 'record', record: null }) }}
                   >
                     Adaugă înregistrare
                   </Button>
@@ -192,6 +197,9 @@ export function WorkspacePage({
                     onClick={() => restoreHistory(undo)}>Anulează modificarea</Button>
                   <Button variant="outline" disabled={!session.redoStack.length}
                     onClick={() => restoreHistory(redo)}>Refă modificarea</Button>
+                  {activeRecord && !selected.length && (
+                    <Button variant="destructive" onClick={() => deleteRows([activeRecord.id])}>Șterge înregistrarea activă</Button>
+                  )}
                   {selected.length > 0 && (
                     <Button
                       variant="destructive"
@@ -319,6 +327,18 @@ export function WorkspacePage({
               </div>
             )}
 
+            {worksheet && !mode && (
+              <ActiveRecordEditor
+                key={worksheet.id + ':' + (activeRecord?.id ?? 'none')}
+                worksheet={worksheet}
+                record={activeRecord}
+                onCommit={(columnId, value) => {
+                  if (!activeRecord) return
+                  applyEdit((sheet) => saveRecord(sheet, activeRecord.id, { [columnId]: value }), true)
+                }}
+              />
+            )}
+
             <WorkspaceExport session={session}
               records={table.getPrePaginationRowModel().rows.map((row) => row.original)} />
 
@@ -327,8 +347,8 @@ export function WorkspacePage({
                 key={worksheet.id}
                 table={table}
                 worksheet={worksheet}
-                onEdit={(record) => setMode({ kind: 'record', record })}
-                onDelete={(id) => deleteRows([id])}
+                activeId={activeRecord?.id ?? null}
+                onActivate={(record) => { setMode(null); setActiveId(record.id) }}
                 selected={selected}
                 onToggle={(id) =>
                   setSelected((current) =>

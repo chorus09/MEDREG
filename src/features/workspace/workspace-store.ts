@@ -36,7 +36,7 @@ interface WorkspaceState {
   markExported: (workbook: Workbook) => void
   selectWorksheet: (id: string) => void
   setPagination: (update: PaginationUpdate) => void
-  applyWorksheetEdit: (operation: (sheet: Worksheet) => Worksheet) => void
+  applyWorksheetEdit: (operation: (sheet: Worksheet) => Worksheet, keepPage?: boolean) => void
 }
 
 export function getActiveWorksheet(
@@ -107,7 +107,7 @@ export const useWorkspaceStore = create<WorkspaceState>()((set) => ({
         session: { ...session, exportedWorkbook: workbook, dirty: false },
       }
     }),
-  applyWorksheetEdit: (operation) =>
+  applyWorksheetEdit: (operation, keepPage = false) =>
     set((state) => {
       const { session } = state
       if (!session) return state
@@ -131,7 +131,7 @@ export const useWorkspaceStore = create<WorkspaceState>()((set) => ({
           dirty: true,
           undoStack: [...session.undoStack, session.workbook].slice(-20),
           redoStack: [],
-          pagination: { ...session.pagination, pageIndex: 0 },
+          pagination: keepPage ? session.pagination : { ...session.pagination, pageIndex: 0 },
         },
       }
     }),

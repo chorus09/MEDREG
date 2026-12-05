@@ -72,7 +72,7 @@ it('keeps source records intact while browsing pages and sheets', async () => {
     if (!row) throw new Error('Expected the first data row')
     return within(row)
   }
-  expect(table().getAllByRole('columnheader')).toHaveLength(7)
+  expect(table().getAllByRole('columnheader')).toHaveLength(6)
   expect(table().getAllByRole('row')).toHaveLength(26)
   expect(firstRow().getByRole('rowheader')).toHaveTextContent(/^1$/)
   expect(firstRow().getByText('00001')).toBeVisible()
@@ -100,7 +100,7 @@ it('keeps source records intact while browsing pages and sheets', async () => {
         .getAttribute('value'),
     },
   })
-  expect(table().getAllByRole('columnheader')).toHaveLength(3)
+  expect(table().getAllByRole('columnheader')).toHaveLength(2)
   expect(firstRow().getByRole('rowheader')).toHaveTextContent(/^1$/)
   expect(firstRow().getByText('Depozit sintetic')).toBeVisible()
   fireEvent.change(selector, {
@@ -140,4 +140,20 @@ it('paginates a large registry and clears the session only on close', async () =
     screen.queryByRole('button', { name: 'Revino la registrul deschis' }),
   ).not.toBeInTheDocument()
   expect(screen.queryByText(workbook.source.name)).not.toBeInTheDocument()
+})
+
+it('fills the permanent editor on row selection and commits a field on blur', async () => {
+  const original = await openWorkbook(3)
+  const table = within(screen.getByRole('table'))
+  fireEvent.click(table.getByText('00002'))
+  expect(screen.getByLabelText('Cod')).toHaveValue('00002')
+  expect(screen.getByLabelText('Articol')).toHaveValue('Articol 2')
+  const field = screen.getByLabelText('Articol')
+  fireEvent.change(field, { target: { value: 'Exemplu modificat' } })
+  fireEvent.blur(field)
+  expect(table.getByText('Exemplu modificat')).toBeVisible()
+  expect(original.worksheets[0]?.records[1]?.values['s1:c2']).toBe('Articol 2')
+  fireEvent.click(screen.getByRole('button', { name: 'Anulează modificarea' }))
+  expect(table.getByText('Articol 2')).toBeVisible()
+  expect(screen.getByLabelText('Articol')).toHaveValue('Articol 2')
 })
