@@ -17,7 +17,14 @@ type WorkspaceTableProps = {
   onToggle: (id: string) => void
 }
 
-export function WorkspaceTable({ table, worksheet, onEdit, onDelete, selected, onToggle }: WorkspaceTableProps) {
+export function WorkspaceTable({
+  table,
+  worksheet,
+  onEdit,
+  onDelete,
+  selected,
+  onToggle,
+}: WorkspaceTableProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const pageSizeId = useId()
   const { pageIndex, pageSize } = table.getState().pagination
@@ -68,14 +75,24 @@ export function WorkspaceTable({ table, worksheet, onEdit, onDelete, selected, o
                 {group.headers.map((header) => (
                   <th key={header.id} scope="col" colSpan={header.colSpan}>
                     {header.isPlaceholder ? null : (
-                      <button type="button" className="medreg-workspace-sort"
+                      <button
+                        type="button"
+                        className="medreg-workspace-sort"
                         onClick={() => {
                           header.column.toggleSorting()
                           table.setPageIndex(0)
-                        }}>
-                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        }}
+                      >
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
                         <span aria-hidden="true">
-                          {header.column.getIsSorted() === 'asc' ? ' ↑' : header.column.getIsSorted() === 'desc' ? ' ↓' : ' ↕'}
+                          {header.column.getIsSorted() === 'asc'
+                            ? ' ↑'
+                            : header.column.getIsSorted() === 'desc'
+                              ? ' ↓'
+                              : ' ↕'}
                         </span>
                       </button>
                     )}
@@ -89,9 +106,12 @@ export function WorkspaceTable({ table, worksheet, onEdit, onDelete, selected, o
             {rows.map((row, index) => (
               <tr key={row.id}>
                 <th scope="row" className="medreg-workspace-row-number">
-                  <input type="checkbox"
+                  <input
+                    type="checkbox"
                     aria-label={`Selectează înregistrarea ${displayedBeforePage + index + 1}`}
-                    checked={selected.includes(row.id)} onChange={() => onToggle(row.id)} />
+                    checked={selected.includes(row.id)}
+                    onChange={() => onToggle(row.id)}
+                  />
                   {countFormat.format(displayedBeforePage + index + 1)}
                 </th>
                 {row.getVisibleCells().map((cell) => {
@@ -112,10 +132,24 @@ export function WorkspaceTable({ table, worksheet, onEdit, onDelete, selected, o
                     </td>
                   )
                 })}
-                <td><div className="medreg-workspace-actions">
-                  <Button size="sm" variant="outline" onClick={() => onEdit(row.original)}>Editează</Button>
-                  <Button size="sm" variant="destructive" onClick={() => onDelete(row.id)}>Șterge</Button>
-                </div></td>
+                <td>
+                  <div className="medreg-workspace-actions">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => onEdit(row.original)}
+                    >
+                      Editează
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => onDelete(row.id)}
+                    >
+                      Șterge
+                    </Button>
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>

@@ -78,7 +78,9 @@ export function saveRecord(
     throw new Error('Completează cel puțin un câmp sau șterge înregistrarea.')
   if (
     previous &&
-    sheet.columns.every((column) => previous.values[column.id] === values[column.id])
+    sheet.columns.every(
+      (column) => previous.values[column.id] === values[column.id],
+    )
   )
     return sheet
   if (!previous && sheet.records.length >= 50000)

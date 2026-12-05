@@ -1,17 +1,36 @@
 import { expect, it } from 'vitest'
 import { modelWorksheet } from '../../src/domain/models/workbook'
-import { addColumn, removeColumn, removeRecords, renameColumn, saveRecord } from '../../src/domain/models/worksheet-editing'
+import {
+  addColumn,
+  removeColumn,
+  removeRecords,
+  renameColumn,
+  saveRecord,
+} from '../../src/domain/models/worksheet-editing'
 
 it('edits synthetic records and columns without changing the original source', () => {
-  const original = modelWorksheet({
-    id: 's1', name: 'Test', firstRow: 1, lastRow: 2, detectedHeaderRow: 1,
-    sourceWarnings: [],
-    source: {
-      range: 'A1:B2', firstColumn: 1, lastColumn: 2,
-      rows: { 1: { 1: { raw: 'Cod' }, 2: { raw: 'Număr' } }, 2: { 1: { raw: '001' }, 2: { raw: 5 } } },
-      mergedRanges: [], visibility: 'visible',
+  const original = modelWorksheet(
+    {
+      id: 's1',
+      name: 'Test',
+      firstRow: 1,
+      lastRow: 2,
+      detectedHeaderRow: 1,
+      sourceWarnings: [],
+      source: {
+        range: 'A1:B2',
+        firstColumn: 1,
+        lastColumn: 2,
+        rows: {
+          1: { 1: { raw: 'Cod' }, 2: { raw: 'Număr' } },
+          2: { 1: { raw: '001' }, 2: { raw: 5 } },
+        },
+        mergedRanges: [],
+        visibility: 'visible',
+      },
     },
-  }, 1)
+    1,
+  )
   const id = original.records[0]?.id
   const code = original.columns[0]?.id
   if (!id || !code) throw new Error('Invalid fixture')

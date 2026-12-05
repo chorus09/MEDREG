@@ -5,7 +5,10 @@ import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Surface } from '../../components/ui/Surface'
 import { Input } from '../../components/ui/Input'
-import { removeColumn, removeRecords } from '../../domain/models/worksheet-editing'
+import {
+  removeColumn,
+  removeRecords,
+} from '../../domain/models/worksheet-editing'
 import type { Worksheet } from '../../domain/models/workbook'
 import { WorkspaceEditor } from './WorkspaceEditor'
 import type { EditorMode } from './WorkspaceEditor'
@@ -46,7 +49,9 @@ export function WorkspacePage({
   const [error, setError] = useState('')
   const applyEdit = useWorkspaceStore((state) => state.applyWorksheetEdit)
   const table = useWorkspaceTable(session, query, filterColumn, filterValue)
-  const selectedColumn = worksheet?.columns.find((column) => column.id === columnId)
+  const selectedColumn = worksheet?.columns.find(
+    (column) => column.id === columnId,
+  )
 
   function apply(operation: (sheet: Worksheet) => Worksheet) {
     applyEdit(operation)
@@ -60,7 +65,9 @@ export function WorkspacePage({
       apply((sheet) => removeRecords(sheet, ids))
       setSelected((current) => current.filter((id) => !ids.includes(id)))
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Ștergerea a eșuat.')
+      setError(
+        failure instanceof Error ? failure.message : 'Ștergerea a eșuat.',
+      )
     }
   }
 
@@ -110,7 +117,9 @@ export function WorkspacePage({
             <p className="medreg-workspace-filename">{source.name}</p>
           </div>
           <Badge variant="success">Sesiune locală</Badge>
-          {session.dirty && <Badge variant="warning">Modificări neexportate</Badge>}
+          {session.dirty && (
+            <Badge variant="warning">Modificări neexportate</Badge>
+          )}
         </div>
 
         <dl className="medreg-workspace-summary">
@@ -136,9 +145,7 @@ export function WorkspacePage({
                   <select
                     id={worksheetId}
                     value={worksheet.id}
-                    onChange={(event) =>
-                      changeSheet(event.currentTarget.value)
-                    }
+                    onChange={(event) => changeSheet(event.currentTarget.value)}
                   >
                     {worksheets.map((item) => (
                       <option key={item.id} value={item.id}>
@@ -155,82 +162,143 @@ export function WorkspacePage({
             {worksheet && (
               <div className="medreg-workspace-edit-tools">
                 <div className="medreg-workspace-actions">
-                  <Button disabled={!worksheet.columns.length}
-                    onClick={() => setMode({ kind: 'record', record: null })}>
+                  <Button
+                    disabled={!worksheet.columns.length}
+                    onClick={() => setMode({ kind: 'record', record: null })}
+                  >
                     Adaugă înregistrare
                   </Button>
-                  <Button variant="outline"
-                    onClick={() => setMode({ kind: 'column', column: null })}>
+                  <Button
+                    variant="outline"
+                    onClick={() => setMode({ kind: 'column', column: null })}
+                  >
                     Adaugă coloană
                   </Button>
                   {selected.length > 0 && (
-                    <Button variant="destructive" onClick={() => deleteRows(selected)}>
+                    <Button
+                      variant="destructive"
+                      onClick={() => deleteRows(selected)}
+                    >
                       Șterge selectate ({selected.length})
                     </Button>
                   )}
                 </div>
                 <div className="medreg-workspace-form-grid">
-                  <Input label="Caută în registru" value={query}
+                  <Input
+                    label="Caută în registru"
+                    value={query}
                     onChange={(event) => {
                       setQuery(event.currentTarget.value)
                       table.setPageIndex(0)
-                    }} />
+                    }}
+                  />
                   <div className="medreg-field">
-                    <label htmlFor={tableHeadingId + '-filter'}>Filtrează după coloană</label>
-                    <select id={tableHeadingId + '-filter'} value={filterColumn}
+                    <label htmlFor={tableHeadingId + '-filter'}>
+                      Filtrează după coloană
+                    </label>
+                    <select
+                      id={tableHeadingId + '-filter'}
+                      value={filterColumn}
                       onChange={(event) => {
                         setFilterColumn(event.currentTarget.value)
                         setFilterValue('')
                         table.setPageIndex(0)
-                      }}>
+                      }}
+                    >
                       <option value="">Toate coloanele</option>
                       {worksheet.columns.map((column) => (
-                        <option value={column.id} key={column.id}>{column.name}</option>
+                        <option value={column.id} key={column.id}>
+                          {column.name}
+                        </option>
                       ))}
                     </select>
                   </div>
-                  <Input label="Valoarea filtrului" value={filterValue}
+                  <Input
+                    label="Valoarea filtrului"
+                    value={filterValue}
                     disabled={!filterColumn}
                     onChange={(event) => {
                       setFilterValue(event.currentTarget.value)
                       table.setPageIndex(0)
-                    }} />
+                    }}
+                  />
                 </div>
                 <div className="medreg-workspace-field">
-                  <label htmlFor={tableHeadingId + '-column'}>Gestionează coloanele</label>
-                  <select id={tableHeadingId + '-column'} value={columnId}
-                    onChange={(event) => setColumnId(event.currentTarget.value)}>
+                  <label htmlFor={tableHeadingId + '-column'}>
+                    Gestionează coloanele
+                  </label>
+                  <select
+                    id={tableHeadingId + '-column'}
+                    value={columnId}
+                    onChange={(event) => setColumnId(event.currentTarget.value)}
+                  >
                     <option value="">Alege coloana</option>
                     {worksheet.columns.map((column) => (
-                      <option value={column.id} key={column.id}>{column.name}</option>
+                      <option value={column.id} key={column.id}>
+                        {column.name}
+                      </option>
                     ))}
                   </select>
-                  <Button variant="outline" disabled={!selectedColumn} onClick={() => {
-                    if (selectedColumn) setMode({ kind: 'column', column: selectedColumn })
-                  }}>Redenumește</Button>
-                  <Button variant="destructive" disabled={!selectedColumn} onClick={() => {
-                    if (!selectedColumn || !window.confirm('Ștergi coloana și toate valorile sale?')) return
-                    try {
-                      apply((sheet) => removeColumn(sheet, selectedColumn.id))
-                      setColumnId('')
-                      if (filterColumn === selectedColumn.id) {
-                        setFilterColumn('')
-                        setFilterValue('')
+                  <Button
+                    variant="outline"
+                    disabled={!selectedColumn}
+                    onClick={() => {
+                      if (selectedColumn)
+                        setMode({ kind: 'column', column: selectedColumn })
+                    }}
+                  >
+                    Redenumește
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    disabled={!selectedColumn}
+                    onClick={() => {
+                      if (
+                        !selectedColumn ||
+                        !window.confirm(
+                          'Ștergi coloana și toate valorile sale?',
+                        )
+                      )
+                        return
+                      try {
+                        apply((sheet) => removeColumn(sheet, selectedColumn.id))
+                        setColumnId('')
+                        if (filterColumn === selectedColumn.id) {
+                          setFilterColumn('')
+                          setFilterValue('')
+                        }
+                      } catch (failure) {
+                        setError(
+                          failure instanceof Error
+                            ? failure.message
+                            : 'Ștergerea a eșuat.',
+                        )
                       }
-                    } catch (failure) {
-                      setError(failure instanceof Error ? failure.message : 'Ștergerea a eșuat.')
-                    }
-                  }}>Șterge coloana</Button>
+                    }}
+                  >
+                    Șterge coloana
+                  </Button>
                 </div>
                 {error && <p role="alert">{error}</p>}
                 {mode && (
-                  <WorkspaceEditor key={mode.kind === 'record'
-                    ? mode.record?.id ?? 'new-record'
-                    : mode.column?.id ?? 'new-column'}
-                    worksheet={worksheet} mode={mode} onApply={apply}
-                    onCancel={() => setMode(null)} />
+                  <WorkspaceEditor
+                    key={
+                      mode.kind === 'record'
+                        ? (mode.record?.id ?? 'new-record')
+                        : (mode.column?.id ?? 'new-column')
+                    }
+                    worksheet={worksheet}
+                    mode={mode}
+                    onApply={apply}
+                    onCancel={() => setMode(null)}
+                  />
                 )}
-                {session.dirty && <p role="status">Modificările rămân în memorie. Exportul Excel nu este disponibil încă.</p>}
+                {session.dirty && (
+                  <p role="status">
+                    Modificările rămân în memorie. Exportul Excel nu este
+                    disponibil încă.
+                  </p>
+                )}
               </div>
             )}
 
@@ -242,9 +310,13 @@ export function WorkspacePage({
                 onEdit={(record) => setMode({ kind: 'record', record })}
                 onDelete={(id) => deleteRows([id])}
                 selected={selected}
-                onToggle={(id) => setSelected((current) =>
-                  current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-                )}
+                onToggle={(id) =>
+                  setSelected((current) =>
+                    current.includes(id)
+                      ? current.filter((item) => item !== id)
+                      : [...current, id],
+                  )
+                }
               />
             ) : (
               <p className="medreg-workspace-empty">

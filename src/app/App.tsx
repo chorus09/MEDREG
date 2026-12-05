@@ -25,14 +25,20 @@ export function App() {
   }, [dirty])
 
   function openImportedWorkbook(data: ConfirmedImport) {
-    if (dirty && !window.confirm('Înlocuiești registrul cu modificări neexportate?'))
+    if (
+      dirty &&
+      !window.confirm('Înlocuiești registrul cu modificări neexportate?')
+    )
       return
     openWorkspace(data)
     setScreen('workspace')
   }
 
   function closeWorkbook() {
-    if (dirty && !window.confirm('Închizi registrul cu modificări neexportate?'))
+    if (
+      dirty &&
+      !window.confirm('Închizi registrul cu modificări neexportate?')
+    )
       return
     closeWorkspace()
     setScreen('home')
