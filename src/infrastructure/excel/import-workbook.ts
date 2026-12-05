@@ -288,7 +288,9 @@ function parseWorkbook(
     sheetStubs: true,
     bookFiles: true,
     xlfn: true,
-    WTF: true,
+    // OOXML producers may include valid optional extensions and validation rules.
+    // Archive checks and worksheet limits remain mandatory independently.
+    WTF: false,
   })
   if (parsed.bookType !== 'xlsx' || !containsXlsxManifest(parsed)) {
     throw new ExcelImportError(
