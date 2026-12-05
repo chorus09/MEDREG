@@ -1,0 +1,72 @@
+@layer components {
+  .excel-file-picker {
+    padding: clamp(var(--space-field), 5vw, var(--space-section));
+    border: 1px dashed var(--color-control-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-solid);
+    color: var(--color-text-primary);
+    text-align: center;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .excel-file-picker[data-drag-active] {
+    border-style: solid;
+    border-color: var(--color-focus-ring);
+    background-color: var(--color-information-surface);
+  }
+
+  .excel-file-picker-icon {
+    display: inline-grid;
+    inline-size: calc(var(--spacing) * 12);
+    block-size: calc(var(--spacing) * 12);
+    margin-block-end: var(--space-field);
+    place-items: center;
+    border-radius: var(--radius-md);
+    background-color: var(--color-secondary-action);
+    color: var(--color-primary-action);
+  }
+
+  .excel-file-picker-icon svg {
+    inline-size: calc(var(--spacing) * 6);
+    block-size: calc(var(--spacing) * 6);
+  }
+
+  .excel-file-picker-name {
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .excel-file-picker-size,
+  .excel-file-picker-hint span {
+    color: var(--color-text-secondary);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+
+  .excel-file-picker-hint span {
+    display: block;
+    margin-block-start: var(--spacing);
+  }
+
+  .excel-file-picker-selection:not(:empty) {
+    margin-block-end: var(--space-field);
+  }
+
+  .excel-file-picker-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-component);
+    margin-block-start: var(--space-field);
+  }
+
+  .excel-file-picker-error {
+    color: var(--color-danger);
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+
+  .excel-file-picker-error:not(:empty) {
+    margin-block-start: var(--space-field);
+  }
+}

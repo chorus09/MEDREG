@@ -2,7 +2,7 @@
 
 ## Data boundary
 
-The foundation loads static frontend assets and has no workbook input or processing. When workbook features are introduced, import, editing, and export must run entirely in the user's browser. Workers run in the browser and share the active session's lifetime. The Excel file remains the only permanent copy managed through MEDREG's workflow.
+The home page accepts a local `.xlsx` file and keeps the selected `File` in memory. Selection validates the extension, rejects empty files, and applies a default size limit of 20 MB (20,000,000 bytes). Workbook content validation and parsing are planned. Import, editing, and export must run entirely in the user's browser. Workers run in the browser and share the active session's lifetime.
 
 - Keep patient data, worksheet contents, file metadata, and derived values in memory. Never send them to a server, telemetry system, logging service, or any external API.
 - Prohibit LocalStorage, SessionStorage, IndexedDB, cookies, cache storage, and service-worker persistence for patient data. Exclude backend services, databases, accounts, sign-in, external analytics, and tracking.
@@ -24,7 +24,7 @@ The planned Render Static Site will serve code and assets over HTTPS. Review dep
 ## Planned handling of untrusted workbooks
 
 - Validate file type and workbook content before admitting a file. Treat extension, media type, cell values, headings, links, and workbook metadata as untrusted input.
-- Set file size, expanded archive size, worksheet, row, column, and cell limits based on supported device performance. The limits and user-facing errors are future implementation work. Consider processing time limits and cancellation for large or malformed workbooks.
+- Set expanded archive size, worksheet, row, column, and cell limits based on supported device performance. Consider processing time limits and cancellation for large or malformed workbooks.
 - Render cell strings as plain text and prevent imported content from loading remote resources, invoking active features, or injecting markup. Do not run formulas, macros, embedded content, or external data connections.
 - Prevent formula injection by writing user-provided or imported literal values as typed string cells on export, including formula-like prefixes. Verify the generated cell types in round-trip tests and offer explicit warnings for unsupported formula content.
 - Protect unsaved changes with in-app confirmation before replacing or closing an edited workspace, plus a browser navigation warning where supported. Keep the working copy available after an export failure and disclose that a browser download request does not confirm a saved file.

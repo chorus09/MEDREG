@@ -10,6 +10,11 @@ Medical personnel who maintain Excel registries, including users with limited co
 - Provide a static build, strict TypeScript, and commands for development, preview, lint, formatting, type checking, and non-interactive smoke tests.
 - Keep local fonts in the frontend build. The foundation has no registry data inputs, writes, or transfers.
 
+## Implemented in Commit #04
+
+- Choose or drop one local `.xlsx` file, see its name and size, and replace or remove it.
+- Reject unsupported extensions, empty files, and files above the default 20 MB limit. Keep the selection in memory for future import.
+
 ## Planned functional requirements
 
 | Area               | Requirement                                                                                                                                                                         |

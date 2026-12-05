@@ -2,7 +2,7 @@
 
 ## Medical Soft Glass UI
 
-MEDREG uses lavender-blue and cyan gradients, restrained glass surfaces, diffuse shadows, and clearly labeled controls. Use solid surfaces for forms, tables, and other dense content. The foundation includes a Romanian preview of the reusable components. The production home page is planned for Commit #04.
+MEDREG uses lavender-blue and cyan gradients, restrained glass surfaces, diffuse shadows, and clearly labeled controls. The Romanian home page uses these styles for choosing a local Excel file. Use solid surfaces for forms, tables, and other dense content.
 
 ## Brand palette
 
@@ -38,7 +38,7 @@ The atmosphere blends lavender, ice blue, and medical cyan through a static grad
 ## Typography and geometry
 
 - Manrope is used for branding and headings. Inter is used for body copy and controls and is the intended table font. Both are bundled locally with Latin Extended subsets for Romanian.
-- The scale defines display at 48 px, page at 32 px, section at 24 px, panel at 20 px, body at 16 px, body small at 14 px, and caption at 12 px. Font weights and line heights are tokenized. The preview scales its display heading from 32 to 48 px.
+- The scale defines display at 48 px, page at 32 px, section at 24 px, panel at 20 px, body at 16 px, body small at 14 px, and caption at 12 px. Font weights and line heights are tokenized.
 - Radii are 8, 12, 16, 24, and 32 px plus a pill radius. Spacing follows a 4 px grid, with 8 px component gaps, 12 px field inset, 16 px button inset, 24 px panel spacing, 32 px section spacing, and responsive page margins.
 - Control transitions use 150 ms. Reduced-motion preferences remove transition durations and stop the loading spinner animation.
 

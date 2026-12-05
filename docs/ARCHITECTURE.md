@@ -37,7 +37,7 @@ The in-memory store will hold the normalized workbook, active worksheet, selecti
 
 ## Module ownership
 
-The foundation contains the app entry, placeholder page, styles, tests, documentation, and CI configuration. The remaining modules are introduced by the roadmap as needed.
+The foundation contains the app entry, home page, reusable local file selector, styles, tests, documentation, and CI configuration. The remaining modules are introduced by the roadmap as needed.
 
 | Planned area                                               | Responsibility                                                         |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------- |

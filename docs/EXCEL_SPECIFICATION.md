@@ -1,6 +1,6 @@
 # Excel specification
 
-Workbook import and export are planned. Scope covers supported tabular data in `.xlsx` workbooks and preserves supported values and types across a documented round trip.
+The home page accepts a single non-empty `.xlsx` file through local selection or drag and drop. The default selection limit is 20 MB (20,000,000 bytes). Workbook content validation, import, and export are planned. Scope covers supported tabular data in `.xlsx` workbooks and preserves supported values and types across a documented round trip.
 
 ## Import and normalization
 

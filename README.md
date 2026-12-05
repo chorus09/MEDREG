@@ -4,7 +4,7 @@ MEDREG is a lightweight browser workspace for medical personnel who manage regis
 
 ## Current status
 
-The foundation provides a Romanian placeholder, a static React build, strict TypeScript, Tailwind CSS integration, and locally bundled fonts. Local development and CI use the same quality gate. Workbook processing and the registry interface are planned.
+The Romanian home page lets users choose or drop one local `.xlsx` file, see its name and size, and replace or remove it. The selection stays in memory. Workbook parsing and the registry workspace are planned. Local development and CI use the same quality gate.
 
 ## Planned workflows
 
