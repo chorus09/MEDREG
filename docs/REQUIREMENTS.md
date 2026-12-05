@@ -15,6 +15,11 @@ Medical personnel who maintain Excel registries, including users with limited co
 - Choose or drop one local `.xlsx` file, see its name and size, and replace or remove it.
 - Reject unsupported extensions, empty files, and files above the default 20 MB limit. Keep the selection in memory for future import.
 
+## Implemented in Commit #05
+
+- Parse bounded `.xlsx` files locally, retain all worksheets and original cell values, and build dynamic columns and records.
+- Preview ten records, change the selected worksheet, header, or column types, and review warnings before confirming or canceling the import.
+
 ## Planned functional requirements
 
 | Area               | Requirement                                                                                                                                                                         |

@@ -1,30 +1,35 @@
 # Excel specification
 
-The home page accepts a single non-empty `.xlsx` file through local selection or drag and drop. The default selection limit is 20 MB (20,000,000 bytes). Workbook content validation, import, and export are planned. Scope covers supported tabular data in `.xlsx` workbooks and preserves supported values and types across a documented round trip.
+MEDREG opens one local, non-empty `.xlsx` file at a time. It validates the package, reads it in a browser worker, and keeps the original file untouched. The preview shows the first ten records from the selected worksheet. The confirmed workbook remains in memory for the session.
 
 ## Import and normalization
 
-| Concern                        | Planned behavior                                                                                                                                                                                                                                                         |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Files and worksheets           | Accept local `.xlsx` files after content validation. Enumerate worksheets and allow selection in the import preview. Keep each supported sheet's name, order, and independent schema.                                                                                    |
-| Unknown schemas                | Infer column definitions from worksheet contents without a fixed registry schema. Review type, header, and column mapping proposals before import.                                                                                                                       |
-| Header detection               | Rank candidate rows using populated cells, labels, and adjacent row structure. Surface uncertain, empty, or multi-row headers in the preview and let the user choose a header row or use generated labels.                                                               |
-| Duplicate or missing names     | Assign stable internal IDs independent of header labels. Retain original header text where available, use unique display labels with deterministic suffixes, and clearly identify generated or adjusted labels before export.                                            |
-| Empty cells                    | Represent blanks explicitly. Keep empty cells distinct from numeric zero and boolean false. Define preview behavior for completely empty rows and trailing blanks in the detected range.                                                                                 |
-| Dates                          | Recognize Excel date cells using serial values, metadata, and format, accounting for the workbook's 1900 or 1904 date system. Use calendar-aware date-only values or date-time values for unambiguous input and flag ambiguous text and invalid serial dates for review. |
-| Identifiers with leading zeros | Preserve identifiers stored as text. Use the source number format to recover displayed padding when it explicitly encodes it, and treat the value as text. Flag potential ambiguity when formatting and original zeros are unavailable.                                  |
-| Dynamic types                  | Start with text, number, boolean, date, and date-time where supported. Treat mixed or uncertain values conservatively, support user overrides, and validate edits using the confirmed type.                                                                              |
-| Validation                     | Check file and workbook bounds, worksheet structure, header mapping, and type conversions. Show recoverable warnings with worksheet and cell or row locations. Reject unreadable, malformed, or incompatible inputs with a clear reason.                                 |
+| Concern     | Behavior                                                                                                                                                                                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Worksheets  | Keep worksheet order, names, visibility, and source data for every worksheet in the model. Select one worksheet for the preview.                                                                                                                                                |
+| Headers     | Propose a header from the sheet content. Choose a different physical row or import without a header. Blank headings get a generated label and duplicates get unique display labels.                                                                                             |
+| Records     | Keep stable IDs tied to source coordinates. Empty cells have a null value. Fully empty rows are omitted from the records list and their positions remain in the source range. Nonempty rows above the selected header stay in the source model and are reported in the preview. |
+| Types       | Infer text, number, date, boolean, or identifier. A type correction rebuilds the worksheet from its source cells. Values that cannot be converted safely remain visible with a warning.                                                                                         |
+| Dates       | Use the workbook's 1900 or 1904 date system for date-formatted numbers. Preserve ambiguous date text and warn about it.                                                                                                                                                         |
+| Identifiers | Preserve original text and leading zeros. Recover zero padding from applicable numeric formats and keep the original numeric value in source metadata.                                                                                                                          |
+| Formulas    | Keep formula metadata and any cached value returned by the reader. Formulas are never evaluated. A cached result can be stale or absent.                                                                                                                                        |
+| Source data | Keep raw values, available display text and number formats, and source positions separately from normalized records.                                                                                                                                                            |
 
-## Export and round-trip checks
+## Import limits
+
+- The input limit is 20 MB, with at most 64 MB of expanded data and 2,048 ZIP entries. The worker checks archive structure, expanded sizes, and entry checksums before parsing. Compressed entries require browser support for `DecompressionStream('deflate-raw')`.
+- The model accepts up to 32 sheets and a range of at most 50,000 rows and 256 columns per sheet. The workbook budget is 500,000 positions, counting both physical source cells and positions in the sheet ranges. An over-limit workbook is rejected as a whole.
+- The browser stops a read after 15 seconds. Cancellation discards an in-progress import. The confirmed model and its source metadata are cleared when the page is reloaded.
+
+## Planned export and round-trip checks
 
 - Generate a new `.xlsx` file locally with the supported worksheets and intentional column order. Keep source rows in order unless the user chooses otherwise. Leave the original file untouched and show warnings for unsupported content that could be omitted.
 - Write typed data cells and explicit formats for supported dates and numbers. Use text cells for identifiers and formula-like literal values. Leave blank values blank and preserve supported worksheet names.
-- Use synthetic fixtures for imports, edits, export, and reimport. Compare worksheet names and order, column order and mapping, record values and types, empty cells, dates, leading zeros, and formula-like text. Include invalid inputs and duplicate or blank headers.
+- Use synthetic fixtures to compare worksheet names and order, column mapping, values and types, empty cells, dates, leading zeros, and formula-like text after reimport.
 - Define round-trip fidelity by supported normalized values and documented formatting. Byte-identical output and universal workbook compatibility are outside the target scope.
 
 ## Unsupported or unverified features
 
-- Legacy `.xls`, `.xlsb`, macro-enabled formats such as `.xlsm`, and password-protected or encrypted workbooks are outside the initial import scope.
-- Formula recalculation, VBA, macros, embedded objects, external links and data connections, and other active workbook behavior are outside scope. Any future import of cached formula results requires explicit validation and a user-visible explanation of its limits.
-- Preservation of charts, images, pivot tables, named ranges, merged cells, rich text, styles, conditional formatting, advanced table metadata, hidden worksheet state, workbook protection, and custom properties is unverified. Products that rely on these features need separate compatibility review before their files are used in MEDREG.
+- Legacy `.xls`, `.xlsb`, macro-enabled formats such as `.xlsm`, and encrypted workbooks are outside the import scope.
+- Formula recalculation, VBA, embedded objects, external data connections, and other active workbook behavior are unsupported.
+- Preservation of charts, images, pivot tables, styles, conditional formatting, advanced table metadata, and custom properties is unverified. Workbooks that depend on these features need separate compatibility review.

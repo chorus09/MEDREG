@@ -4,24 +4,23 @@ MEDREG is a lightweight browser workspace for medical personnel who manage regis
 
 ## Current status
 
-The Romanian home page lets users choose or drop one local `.xlsx` file, see its name and size, and replace or remove it. The selection stays in memory. Workbook parsing and the registry workspace are planned. Local development and CI use the same quality gate.
+The Romanian home page opens a local `.xlsx` file for browser-only import preview. Choose a worksheet, review the detected header and column types, and confirm or cancel the import. The confirmed workbook stays in memory. The registry workspace is planned. Local development and CI use the same quality gate.
 
 ## Planned workflows
 
-- Open an `.xlsx` file locally, detect worksheets, headers, columns, and records, and review the import before opening the workspace.
 - Browse, search, sort, and filter records. Create, edit, and delete records using forms generated from column definitions.
 - Add, rename, and remove columns as registry requirements change.
 - Export the updated registry to Excel and keep the resulting file under the user's control.
 
 ## Technology
 
-| Area               | Foundation                                                      | Planned                                                |
-| ------------------ | --------------------------------------------------------------- | ------------------------------------------------------ |
-| Application        | React, strict TypeScript, Vite, npm                             | Feature modules and an in-memory workspace             |
-| Interface          | Tailwind CSS, locally bundled Manrope and Inter                 | shadcn/ui and Lucide React                             |
-| Workbook and state | —                                                               | SheetJS, Web Workers, TanStack Table, Zustand, and Zod |
-| Quality            | ESLint, Prettier, Vitest, React Testing Library, GitHub Actions | Playwright                                             |
-| Infrastructure     | Git                                                             | GitHub and Render Static Site                          |
+| Area               | Foundation                                                      | Planned                                    |
+| ------------------ | --------------------------------------------------------------- | ------------------------------------------ |
+| Application        | React, strict TypeScript, Vite, npm                             | Feature modules and an in-memory workspace |
+| Interface          | Tailwind CSS, locally bundled Manrope and Inter                 | shadcn/ui and Lucide React                 |
+| Workbook and state | SheetJS CE, browser worker, and in-memory import                | TanStack Table, Zustand, and Zod           |
+| Quality            | ESLint, Prettier, Vitest, React Testing Library, GitHub Actions | Playwright                                 |
+| Infrastructure     | Git                                                             | GitHub and Render Static Site              |
 
 ## Local development
 
@@ -55,9 +54,9 @@ The [CI workflow](.github/workflows/ci.yml) runs on pushes to `main`, pull reque
 
 ## Architecture and privacy
 
-The foundation keeps the app entry, home page, styles, and test setup separate. Planned domain modules own registry rules, feature modules handle workflows, and infrastructure isolates Excel and worker APIs. [Architecture](docs/ARCHITECTURE.md)
+The home page composes the import feature. The domain owns the dynamic workbook model and infrastructure isolates SheetJS and the browser worker. [Architecture](docs/ARCHITECTURE.md)
 
-When workbook support is implemented, the browser will process selected files locally and hold changes only in memory until export. MEDREG prohibits backend services, accounts, databases, analytics, and patient data transmission or persistence in browser storage. Use synthetic data in development and testing. [Security and privacy](docs/SECURITY.md)
+The browser processes selected files locally and holds the import only in memory. MEDREG prohibits backend services, accounts, databases, analytics, and patient data transmission or persistence in browser storage. Use synthetic data in development and testing. [Security and privacy](docs/SECURITY.md)
 
 ## Planned deployment
 

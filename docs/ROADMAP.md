@@ -4,7 +4,7 @@
 - [x] Commit #02 — Tooling & CI.
 - [x] Commit #03 — Design System.
 - [x] Commit #04 — Home Page.
-- [ ] Commit #05 — Excel Import & Dynamic Models.
+- [x] Commit #05 — Excel Import & Dynamic Models.
 - [ ] Commit #06 — Workspace & Dynamic Table.
 - [ ] Commit #07 — Records Management.
 - [ ] Commit #08 — Dynamic Columns & Filters.

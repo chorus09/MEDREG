@@ -54,4 +54,25 @@
     inline-size: 1.15em;
     block-size: 1.15em;
   }
+
+  .medreg-home-import-state {
+    display: grid;
+    gap: var(--space-component);
+    justify-items: center;
+  }
+
+  .medreg-home-confirmation,
+  .medreg-home-import-error {
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .medreg-home-import-error {
+    color: var(--color-danger);
+  }
+
+  .medreg-home-import-actions {
+    display: flex;
+    justify-content: center;
+  }
 }

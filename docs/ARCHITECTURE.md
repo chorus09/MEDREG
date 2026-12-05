@@ -18,12 +18,12 @@ The model represents a workbook as an ordered collection of worksheets. Each wor
 
 Keep source cell information needed for normalization within the import boundary, including original text, display formatting, and row position where available. The normalized model represents empty values explicitly and distinguishes them from zero, false, identifiers, and dates. Column inference supplies an initial type with a user override. See [the Excel specification](EXCEL_SPECIFICATION.md).
 
-## Planned import
+## Local import
 
-1. The user explicitly selects a local `.xlsx` file. The import feature checks file constraints and sends the bytes to a browser worker when worker support is introduced.
-2. The Excel adapter decodes workbook and sheet metadata into intermediate data, applying workbook bounds and rejecting unsupported input safely.
-3. Header detection and type inference propose a schema. Validation identifies issues by worksheet and location without logging cell content.
-4. A preview lets the user choose a worksheet and confirm or correct the inferred structure before the work session starts. Retain the other supported worksheets in the workbook model for export.
+1. The user selects a local `.xlsx` file. The import feature validates selection and hands it to a dedicated browser worker.
+2. The Excel adapter bounds the input, reads it with SheetJS CE and extracts source cells and worksheet metadata. The domain proposes a header and column types and builds records keyed by stable physical row and column IDs.
+3. The preview lets the user select a worksheet, change the header or column types, and inspect the first ten records and warnings. Corrections rebuild the affected worksheet from its source cells.
+4. Confirmation holds a typed `ConfirmedImport` with the workbook and selected worksheet ID in React memory. All worksheets stay in the workbook. Cancellation resets the import state, and leaving or reloading the page ends the session.
 
 ## Planned workspace
 
