@@ -15,6 +15,8 @@ export interface WorkspacePagination {
 
 export interface WorkspaceSession {
   workbook: Workbook
+  originalWorkbook: Workbook
+  dirty: boolean
   activeWorksheetId: string
   pagination: WorkspacePagination
 }
@@ -28,6 +30,7 @@ interface WorkspaceState {
   closeWorkspace: () => void
   selectWorksheet: (id: string) => void
   setPagination: (update: PaginationUpdate) => void
+  applyWorksheetEdit: (operation: (sheet: Worksheet) => Worksheet) => void
 }
 
 export function getActiveWorksheet(
@@ -47,12 +50,40 @@ export const useWorkspaceStore = create<WorkspaceState>()((set) => ({
     set({
       session: {
         workbook,
+        originalWorkbook: workbook,
+        dirty: false,
         activeWorksheetId: worksheetId,
         pagination: { pageIndex: 0, pageSize: workspacePageSizes[0] },
       },
     })
   },
   closeWorkspace: () => set({ session: null }),
+  applyWorksheetEdit: (operation) =>
+    set((state) => {
+      const { session } = state
+      if (!session) return state
+      const sheet = getActiveWorksheet(session)
+      if (!sheet) return state
+      const edited = operation(sheet)
+      if (edited === sheet) return state
+      const worksheets = session.workbook.worksheets.map((item) =>
+        item.id === sheet.id ? edited : item,
+      )
+      const positions = worksheets.reduce(
+        (sum, item) => sum + item.records.length * item.columns.length,
+        0,
+      )
+      if (positions > 500000)
+        throw new Error('Registrul depășește limita de 500.000 de celule.')
+      return {
+        session: {
+          ...session,
+          workbook: { ...session.workbook, worksheets },
+          dirty: true,
+          pagination: { ...session.pagination, pageIndex: 0 },
+        },
+      }
+    }),
   selectWorksheet: (id) =>
     set((state) => {
       const { session } = state

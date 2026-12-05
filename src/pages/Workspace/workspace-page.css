@@ -229,3 +229,33 @@
     }
   }
 }
+
+@layer components {
+  .medreg-workspace-edit-tools,
+  .medreg-workspace-editor {
+    display: grid;
+    gap: var(--space-field);
+    margin-block-end: var(--space-field);
+    min-inline-size: 0;
+  }
+
+  .medreg-workspace-editor {
+    padding: var(--space-field);
+  }
+
+  .medreg-workspace-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-field);
+  }
+
+  .medreg-workspace-sort {
+    text-align: start;
+    cursor: pointer;
+    font-weight: inherit;
+  }
+
+  .medreg-workspace-row-number input {
+    margin-inline-end: var(--space-component);
+  }
+}

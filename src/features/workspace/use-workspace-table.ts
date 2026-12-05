@@ -1,6 +1,7 @@
 import {
   getCoreRowModel,
   getPaginationRowModel,
+  getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
 import type { ColumnDef, Table } from '@tanstack/react-table'
@@ -46,10 +47,36 @@ export function formatWorkspaceCell(
 
 export function useWorkspaceTable(
   session: WorkspaceSession,
+  query = '',
+  filterColumn = '',
+  filterValue = '',
 ): Table<TableRecord> {
   const worksheet = getActiveWorksheet(session)
   const setPagination = useWorkspaceStore((state) => state.setPagination)
-  const data = useMemo(() => Array.from(worksheet?.records ?? []), [worksheet])
+  const data = useMemo(() => {
+    const normalize = (value: string) =>
+      value.toLocaleLowerCase('ro-RO').normalize('NFD').replace(/\p{M}/gu, '')
+    const matches = (record: TableRecord, id: string, input: string) => {
+      const column = worksheet?.columns.find((item) => item.id === id)
+      const value = record.values[id]
+      return (
+        normalize(String(value ?? '')).includes(normalize(input)) ||
+        normalize(formatWorkspaceCell(value, column?.type ?? 'text')).includes(
+          normalize(input),
+        )
+      )
+    }
+    return (worksheet?.records ?? []).filter(
+      (record) =>
+        (!query.trim() ||
+          worksheet?.columns.some((column) =>
+            matches(record, column.id, query.trim()),
+          )) &&
+        (!filterColumn ||
+          !filterValue.trim() ||
+          matches(record, filterColumn, filterValue.trim())),
+    )
+  }, [worksheet, query, filterColumn, filterValue])
   const columns = useMemo<ColumnDef<TableRecord>[]>(
     () =>
       worksheet?.columns.map((column) => ({
@@ -72,6 +99,7 @@ export function useWorkspaceTable(
     getRowId: (record) => record.id,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
     autoResetPageIndex: false,
   })
 }

@@ -19,6 +19,7 @@ const typeLabels: Record<ColumnType, string> = {
   date: 'Dată',
   boolean: 'Da / Nu',
   identifier: 'Identificator',
+  select: 'Listă de opțiuni',
 }
 const numberFormat = new Intl.NumberFormat('ro-RO')
 const previewLimit = 10

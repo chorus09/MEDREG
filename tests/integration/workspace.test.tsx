@@ -72,7 +72,7 @@ it('keeps source records intact while browsing pages and sheets', async () => {
     if (!row) throw new Error('Expected the first data row')
     return within(row)
   }
-  expect(table().getAllByRole('columnheader')).toHaveLength(6)
+  expect(table().getAllByRole('columnheader')).toHaveLength(7)
   expect(table().getAllByRole('row')).toHaveLength(26)
   expect(firstRow().getByRole('rowheader')).toHaveTextContent(/^1$/)
   expect(firstRow().getByText('00001')).toBeVisible()
@@ -100,7 +100,7 @@ it('keeps source records intact while browsing pages and sheets', async () => {
         .getAttribute('value'),
     },
   })
-  expect(table().getAllByRole('columnheader')).toHaveLength(2)
+  expect(table().getAllByRole('columnheader')).toHaveLength(3)
   expect(firstRow().getByRole('rowheader')).toHaveTextContent(/^1$/)
   expect(firstRow().getByText('Depozit sintetic')).toBeVisible()
   fireEvent.change(selector, {

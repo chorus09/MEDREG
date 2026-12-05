@@ -11,16 +11,20 @@ const countFormat = new Intl.NumberFormat('ro-RO')
 type WorkspaceTableProps = {
   table: Table<TableRecord>
   worksheet: Worksheet
+  onEdit: (record: TableRecord) => void
+  onDelete: (id: string) => void
+  selected: readonly string[]
+  onToggle: (id: string) => void
 }
 
-export function WorkspaceTable({ table, worksheet }: WorkspaceTableProps) {
+export function WorkspaceTable({ table, worksheet, onEdit, onDelete, selected, onToggle }: WorkspaceTableProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const pageSizeId = useId()
   const { pageIndex, pageSize } = table.getState().pagination
   const headers = table.getHeaderGroups()
   const rows = table.getRowModel().rows
   const displayedBeforePage = pageIndex * pageSize
-  const total = worksheet.records.length
+  const total = table.getPrePaginationRowModel().rows.length
 
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = 0
@@ -31,7 +35,9 @@ export function WorkspaceTable({ table, worksheet }: WorkspaceTableProps) {
       <p className="medreg-workspace-empty" role="status">
         {worksheet.columns.length === 0
           ? 'Această foaie este goală.'
-          : 'Această foaie are coloane, dar nu conține înregistrări.'}
+          : worksheet.records.length > 0
+            ? 'Nicio înregistrare nu corespunde filtrului.'
+            : 'Această foaie are coloane, dar nu conține înregistrări.'}
       </p>
     )
   }
@@ -61,14 +67,21 @@ export function WorkspaceTable({ table, worksheet }: WorkspaceTableProps) {
                 )}
                 {group.headers.map((header) => (
                   <th key={header.id} scope="col" colSpan={header.colSpan}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
+                    {header.isPlaceholder ? null : (
+                      <button type="button" className="medreg-workspace-sort"
+                        onClick={() => {
+                          header.column.toggleSorting()
+                          table.setPageIndex(0)
+                        }}>
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        <span aria-hidden="true">
+                          {header.column.getIsSorted() === 'asc' ? ' ↑' : header.column.getIsSorted() === 'desc' ? ' ↓' : ' ↕'}
+                        </span>
+                      </button>
+                    )}
                   </th>
                 ))}
+                <th scope="col">Acțiuni</th>
               </tr>
             ))}
           </thead>
@@ -76,6 +89,9 @@ export function WorkspaceTable({ table, worksheet }: WorkspaceTableProps) {
             {rows.map((row, index) => (
               <tr key={row.id}>
                 <th scope="row" className="medreg-workspace-row-number">
+                  <input type="checkbox"
+                    aria-label={`Selectează înregistrarea ${displayedBeforePage + index + 1}`}
+                    checked={selected.includes(row.id)} onChange={() => onToggle(row.id)} />
                   {countFormat.format(displayedBeforePage + index + 1)}
                 </th>
                 {row.getVisibleCells().map((cell) => {
@@ -96,6 +112,10 @@ export function WorkspaceTable({ table, worksheet }: WorkspaceTableProps) {
                     </td>
                   )
                 })}
+                <td><div className="medreg-workspace-actions">
+                  <Button size="sm" variant="outline" onClick={() => onEdit(row.original)}>Editează</Button>
+                  <Button size="sm" variant="destructive" onClick={() => onDelete(row.id)}>Șterge</Button>
+                </div></td>
               </tr>
             ))}
           </tbody>

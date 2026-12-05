@@ -1,9 +1,14 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { BrandMark } from '../../components/shared/BrandMark'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Surface } from '../../components/ui/Surface'
+import { Input } from '../../components/ui/Input'
+import { removeColumn, removeRecords } from '../../domain/models/worksheet-editing'
+import type { Worksheet } from '../../domain/models/workbook'
+import { WorkspaceEditor } from './WorkspaceEditor'
+import type { EditorMode } from './WorkspaceEditor'
 import { useWorkspaceTable } from '../../features/workspace/use-workspace-table'
 import {
   getActiveWorksheet,
@@ -32,7 +37,44 @@ export function WorkspacePage({
   const tableHeadingId = useId()
   const selectWorksheet = useWorkspaceStore((state) => state.selectWorksheet)
   const worksheet = getActiveWorksheet(session)
-  const table = useWorkspaceTable(session)
+  const [query, setQuery] = useState('')
+  const [filterColumn, setFilterColumn] = useState('')
+  const [filterValue, setFilterValue] = useState('')
+  const [mode, setMode] = useState<EditorMode | null>(null)
+  const [selected, setSelected] = useState<string[]>([])
+  const [columnId, setColumnId] = useState('')
+  const [error, setError] = useState('')
+  const applyEdit = useWorkspaceStore((state) => state.applyWorksheetEdit)
+  const table = useWorkspaceTable(session, query, filterColumn, filterValue)
+  const selectedColumn = worksheet?.columns.find((column) => column.id === columnId)
+
+  function apply(operation: (sheet: Worksheet) => Worksheet) {
+    applyEdit(operation)
+    setMode(null)
+    setError('')
+  }
+
+  function deleteRows(ids: string[]) {
+    if (!window.confirm(`Ștergi ${ids.length} înregistrări?`)) return
+    try {
+      apply((sheet) => removeRecords(sheet, ids))
+      setSelected((current) => current.filter((id) => !ids.includes(id)))
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Ștergerea a eșuat.')
+    }
+  }
+
+  function changeSheet(id: string) {
+    selectWorksheet(id)
+    setMode(null)
+    setSelected([])
+    setQuery('')
+    setFilterColumn('')
+    setFilterValue('')
+    setColumnId('')
+    setError('')
+    table.resetSorting()
+  }
   const { source, worksheets } = session.workbook
 
   useEffect(() => {
@@ -68,6 +110,7 @@ export function WorkspacePage({
             <p className="medreg-workspace-filename">{source.name}</p>
           </div>
           <Badge variant="success">Sesiune locală</Badge>
+          {session.dirty && <Badge variant="warning">Modificări neexportate</Badge>}
         </div>
 
         <dl className="medreg-workspace-summary">
@@ -94,7 +137,7 @@ export function WorkspacePage({
                     id={worksheetId}
                     value={worksheet.id}
                     onChange={(event) =>
-                      selectWorksheet(event.currentTarget.value)
+                      changeSheet(event.currentTarget.value)
                     }
                   >
                     {worksheets.map((item) => (
@@ -109,11 +152,99 @@ export function WorkspacePage({
               )}
             </div>
 
+            {worksheet && (
+              <div className="medreg-workspace-edit-tools">
+                <div className="medreg-workspace-actions">
+                  <Button disabled={!worksheet.columns.length}
+                    onClick={() => setMode({ kind: 'record', record: null })}>
+                    Adaugă înregistrare
+                  </Button>
+                  <Button variant="outline"
+                    onClick={() => setMode({ kind: 'column', column: null })}>
+                    Adaugă coloană
+                  </Button>
+                  {selected.length > 0 && (
+                    <Button variant="destructive" onClick={() => deleteRows(selected)}>
+                      Șterge selectate ({selected.length})
+                    </Button>
+                  )}
+                </div>
+                <div className="medreg-workspace-form-grid">
+                  <Input label="Caută în registru" value={query}
+                    onChange={(event) => {
+                      setQuery(event.currentTarget.value)
+                      table.setPageIndex(0)
+                    }} />
+                  <div className="medreg-field">
+                    <label htmlFor={tableHeadingId + '-filter'}>Filtrează după coloană</label>
+                    <select id={tableHeadingId + '-filter'} value={filterColumn}
+                      onChange={(event) => {
+                        setFilterColumn(event.currentTarget.value)
+                        setFilterValue('')
+                        table.setPageIndex(0)
+                      }}>
+                      <option value="">Toate coloanele</option>
+                      {worksheet.columns.map((column) => (
+                        <option value={column.id} key={column.id}>{column.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <Input label="Valoarea filtrului" value={filterValue}
+                    disabled={!filterColumn}
+                    onChange={(event) => {
+                      setFilterValue(event.currentTarget.value)
+                      table.setPageIndex(0)
+                    }} />
+                </div>
+                <div className="medreg-workspace-field">
+                  <label htmlFor={tableHeadingId + '-column'}>Gestionează coloanele</label>
+                  <select id={tableHeadingId + '-column'} value={columnId}
+                    onChange={(event) => setColumnId(event.currentTarget.value)}>
+                    <option value="">Alege coloana</option>
+                    {worksheet.columns.map((column) => (
+                      <option value={column.id} key={column.id}>{column.name}</option>
+                    ))}
+                  </select>
+                  <Button variant="outline" disabled={!selectedColumn} onClick={() => {
+                    if (selectedColumn) setMode({ kind: 'column', column: selectedColumn })
+                  }}>Redenumește</Button>
+                  <Button variant="destructive" disabled={!selectedColumn} onClick={() => {
+                    if (!selectedColumn || !window.confirm('Ștergi coloana și toate valorile sale?')) return
+                    try {
+                      apply((sheet) => removeColumn(sheet, selectedColumn.id))
+                      setColumnId('')
+                      if (filterColumn === selectedColumn.id) {
+                        setFilterColumn('')
+                        setFilterValue('')
+                      }
+                    } catch (failure) {
+                      setError(failure instanceof Error ? failure.message : 'Ștergerea a eșuat.')
+                    }
+                  }}>Șterge coloana</Button>
+                </div>
+                {error && <p role="alert">{error}</p>}
+                {mode && (
+                  <WorkspaceEditor key={mode.kind === 'record'
+                    ? mode.record?.id ?? 'new-record'
+                    : mode.column?.id ?? 'new-column'}
+                    worksheet={worksheet} mode={mode} onApply={apply}
+                    onCancel={() => setMode(null)} />
+                )}
+                {session.dirty && <p role="status">Modificările rămân în memorie. Exportul Excel nu este disponibil încă.</p>}
+              </div>
+            )}
+
             {worksheet ? (
               <WorkspaceTable
                 key={worksheet.id}
                 table={table}
                 worksheet={worksheet}
+                onEdit={(record) => setMode({ kind: 'record', record })}
+                onDelete={(id) => deleteRows([id])}
+                selected={selected}
+                onToggle={(id) => setSelected((current) =>
+                  current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+                )}
               />
             ) : (
               <p className="medreg-workspace-empty">

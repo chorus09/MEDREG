@@ -6,7 +6,7 @@ export const columnTypes = [
   'identifier',
 ] as const
 
-export type ColumnType = (typeof columnTypes)[number]
+export type ColumnType = (typeof columnTypes)[number] | 'select'
 export type CellValue = string | number | boolean | null
 
 export interface SourceCell {
@@ -35,14 +35,15 @@ export interface ColumnDefinition {
   id: string
   name: string
   originalName: string | null
-  sourceColumn: number
+  sourceColumn: number | null
+  options?: readonly string[]
   type: ColumnType
   inferredType: ColumnType
 }
 
 export interface TableRecord {
   id: string
-  sourceRow: number
+  sourceRow: number | null
   values: Readonly<Record<string, CellValue>>
 }
 
@@ -226,7 +227,7 @@ function normalizeCell(
       incompatible: type !== 'identifier' && type !== 'text',
     }
   }
-  if (type === 'text')
+  if (type === 'text' || type === 'select')
     return { value: typeof raw === 'string' ? raw : (display ?? String(raw)) }
   if (type === 'date') {
     const date = cell.date ?? isoDateText(raw)
@@ -334,7 +335,8 @@ export function modelWorksheet(
   const records = dataRows.map(([sourceRow, cells]) => {
     const values: Record<string, CellValue> = {}
     for (const column of columns) {
-      const cell = cells[column.sourceColumn]
+      const cell =
+        column.sourceColumn === null ? undefined : cells[column.sourceColumn]
       if (cell && isAmbiguousDate(cell)) ambiguous++
       if (
         (column.inferredType === 'identifier' ||

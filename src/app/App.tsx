@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import type { ConfirmedImport } from '../domain/models/workbook'
 import { useWorkspaceStore } from '../features/workspace/workspace-store'
@@ -13,12 +13,27 @@ export function App() {
   const openWorkspace = useWorkspaceStore((state) => state.openWorkspace)
   const closeWorkspace = useWorkspaceStore((state) => state.closeWorkspace)
 
+  const dirty = session?.dirty ?? false
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
   function openImportedWorkbook(data: ConfirmedImport) {
+    if (dirty && !window.confirm('Înlocuiești registrul cu modificări neexportate?'))
+      return
     openWorkspace(data)
     setScreen('workspace')
   }
 
   function closeWorkbook() {
+    if (dirty && !window.confirm('Închizi registrul cu modificări neexportate?'))
+      return
     closeWorkspace()
     setScreen('home')
   }
