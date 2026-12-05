@@ -4,7 +4,7 @@
 
 - [x] Commit #01 — Project initialization.
 - [x] Commit #02 — Tooling, linting and CI hardening. Standardize on Node.js 24 and share `npm run check` between local development and CI.
-- [ ] Commit #03 — Design tokens and global styles.
+- [x] Commit #03 — Design tokens and global styles.
 - [ ] Commit #04 — Home page and shared UI components.
 
 ## Phase 02 — Excel Engine

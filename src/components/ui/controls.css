@@ -1,0 +1,222 @@
+@layer components {
+  .medreg-button {
+    display: inline-flex;
+    min-block-size: calc(var(--spacing) * 11);
+    max-inline-size: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-component);
+    padding: var(--space-component) var(--space-button-inline);
+    border: 1px solid var(--button-border, transparent);
+    border-radius: var(--radius-md);
+    background: var(--button-background);
+    color: var(--button-text);
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--text-small--line-height);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .medreg-button[data-size='sm'] {
+    min-block-size: calc(var(--spacing) * 9);
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  .medreg-button[data-size='lg'] {
+    min-block-size: calc(var(--spacing) * 12);
+    padding-inline: calc(var(--spacing) * 5);
+    font-size: var(--text-body);
+  }
+
+  .medreg-button[data-variant='primary'] {
+    --button-background: var(--color-primary-action);
+    --button-hover: var(--color-primary-action-hover);
+    --button-active: var(--color-primary-action-active);
+    --button-text: var(--color-on-primary);
+  }
+
+  .medreg-button[data-variant='secondary'] {
+    --button-background: var(--color-secondary-action);
+    --button-hover: var(--color-secondary-action-hover);
+    --button-active: var(--color-secondary-action-active);
+    --button-text: var(--color-text-primary);
+  }
+
+  .medreg-button[data-variant='outline'],
+  .medreg-button[data-variant='ghost'] {
+    --button-hover: var(--color-secondary-action);
+    --button-active: var(--color-secondary-action-hover);
+    --button-text: var(--color-text-primary);
+  }
+
+  .medreg-button[data-variant='outline'] {
+    --button-background: var(--color-surface-solid);
+    --button-border: var(--color-control-border);
+  }
+
+  .medreg-button[data-variant='ghost'] {
+    --button-background: transparent;
+  }
+
+  .medreg-button[data-variant='destructive'] {
+    --button-background: var(--color-danger-action);
+    --button-hover: var(--color-danger-action-hover);
+    --button-active: var(--color-danger-action-active);
+    --button-text: var(--color-on-primary);
+  }
+
+  @media (hover: hover) {
+    .medreg-button:enabled:hover {
+      background-color: var(--button-hover);
+    }
+  }
+
+  .medreg-button:enabled:active {
+    background-color: var(--button-active);
+  }
+
+  .medreg-button:disabled {
+    --button-background: var(--color-disabled);
+    --button-border: transparent;
+    --button-text: var(--color-disabled-text);
+    cursor: not-allowed;
+  }
+
+  .medreg-button-icon,
+  .medreg-button-spinner {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  .medreg-button-icon > svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .medreg-button-spinner {
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: var(--radius-pill);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .medreg-button-spinner {
+      animation: medreg-spin var(--duration-spinner) linear infinite;
+    }
+  }
+
+  @keyframes medreg-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  .medreg-field {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--spacing);
+  }
+
+  .medreg-input-label {
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--text-small--line-height);
+  }
+
+  .medreg-input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: calc(var(--spacing) * 11);
+    padding: var(--space-component) var(--space-field);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface-solid);
+    color: var(--color-text-primary);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .medreg-input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .medreg-input[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+
+  .medreg-input:disabled {
+    border-color: var(--color-border);
+    background: var(--color-disabled);
+    color: var(--color-disabled-text);
+    cursor: not-allowed;
+    opacity: 1;
+  }
+
+  .medreg-input-description,
+  .medreg-input-error {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+  }
+
+  .medreg-input-description {
+    color: var(--color-text-secondary);
+  }
+
+  .medreg-input-error {
+    color: var(--color-danger);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .medreg-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    padding: var(--spacing) calc(var(--spacing) * 3);
+    border-radius: var(--radius-pill);
+    background: var(--badge-background, var(--color-secondary-action));
+    color: var(--badge-text, var(--color-text-primary));
+    font-size: var(--text-small);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--text-small--line-height);
+  }
+
+  .medreg-badge::before {
+    flex: none;
+    inline-size: calc(var(--spacing) * 1.5);
+    block-size: calc(var(--spacing) * 1.5);
+    border-radius: var(--radius-pill);
+    background: currentColor;
+    content: '';
+  }
+
+  .medreg-badge[data-variant='success'] {
+    --badge-background: var(--color-success-surface);
+    --badge-text: var(--color-success);
+  }
+
+  .medreg-badge[data-variant='warning'] {
+    --badge-background: var(--color-warning-surface);
+    --badge-text: var(--color-warning);
+  }
+
+  .medreg-badge[data-variant='danger'] {
+    --badge-background: var(--color-danger-surface);
+    --badge-text: var(--color-danger);
+  }
+
+  .medreg-badge[data-variant='information'] {
+    --badge-background: var(--color-information-surface);
+    --badge-text: var(--color-information);
+  }
+}

@@ -1,0 +1,54 @@
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body,
+  #root {
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+  }
+
+  body {
+    background-color: var(--color-background);
+    background-image: var(--background-gradient);
+    color: var(--color-text-primary);
+    font: var(--text-body) / var(--text-body--line-height) var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-bold);
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-page);
+    line-height: var(--text-page--line-height);
+  }
+
+  h2 {
+    font-size: var(--text-section);
+    line-height: var(--text-section--line-height);
+  }
+
+  h3 {
+    font-size: var(--text-panel);
+    line-height: var(--text-panel--line-height);
+  }
+
+  ::selection {
+    background-color: var(--color-medical-cyan);
+    color: var(--color-text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
+}

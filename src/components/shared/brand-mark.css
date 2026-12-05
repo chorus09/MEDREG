@@ -1,0 +1,27 @@
+@layer components {
+  .medreg-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2.5);
+    font-family: var(--font-heading);
+    font-size: var(--text-panel);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--text-panel--line-height);
+  }
+
+  .medreg-brand-symbol {
+    display: grid;
+    flex: none;
+    inline-size: calc(var(--spacing) * 10);
+    block-size: calc(var(--spacing) * 10);
+    place-items: center;
+    border-radius: var(--radius-md);
+    background: var(--color-primary-action);
+    color: var(--color-on-primary);
+  }
+
+  .medreg-brand-symbol svg {
+    inline-size: calc(var(--spacing) * 6);
+    block-size: calc(var(--spacing) * 6);
+  }
+}

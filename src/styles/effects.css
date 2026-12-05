@@ -1,0 +1,35 @@
+@layer components {
+  .atmosphere {
+    background-color: var(--color-background);
+    background-image: var(--background-gradient);
+  }
+
+  .surface-glass,
+  .surface-solid,
+  .surface-elevated {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+  }
+
+  .surface-glass {
+    background-color: var(--color-surface-solid);
+    box-shadow: var(--shadow-panel);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .surface-glass {
+      background-color: var(--color-surface-glass);
+      -webkit-backdrop-filter: blur(var(--blur-glass));
+      backdrop-filter: blur(var(--blur-glass));
+    }
+  }
+
+  .surface-solid {
+    background-color: var(--color-surface-solid);
+  }
+
+  .surface-elevated {
+    background-color: var(--color-surface-elevated);
+    box-shadow: var(--shadow-elevated);
+  }
+}
