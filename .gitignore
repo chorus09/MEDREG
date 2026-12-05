@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+*.local
+*.log
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
